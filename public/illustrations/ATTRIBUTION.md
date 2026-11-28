@@ -210,6 +210,75 @@ presenti (`italy.svg`, `spain.svg`). Nessun servizio di generazione immagini è 
 | Svezia           | `sweden.svg`         | `1f1f8-1f1ea.svg` |
 | Egitto           | `egypt.svg`          | `1f1ea-1f1ec.svg` |
 
+## Aggiunte di Little Geografia (bandiere, continenti e mappe)
+
+Gli SVG seguenti sono stati copiati senza modifiche dalla revisione pinnata
+`b6b55fef1e8636b540a6d016a4729ca8cdf2e60b`. Il globo con Asia e Oceania era già
+presente (`globe.svg`). Nessun servizio di generazione immagini è stato usato.
+
+| Concetto             | File                      | Upstream          |
+| -------------------- | ------------------------- | ----------------- |
+| Belgio               | `belgium.svg`             | `1f1e7-1f1ea.svg` |
+| Norvegia             | `norway.svg`              | `1f1f3-1f1f4.svg` |
+| Danimarca            | `denmark.svg`             | `1f1e9-1f1f0.svg` |
+| Finlandia            | `finland.svg`             | `1f1eb-1f1ee.svg` |
+| Islanda              | `iceland.svg`             | `1f1ee-1f1f8.svg` |
+| Croazia              | `croatia.svg`             | `1f1ed-1f1f7.svg` |
+| Ucraina              | `ukraine.svg`             | `1f1fa-1f1e6.svg` |
+| Romania              | `romania.svg`             | `1f1f7-1f1f4.svg` |
+| Ungheria             | `hungary.svg`             | `1f1ed-1f1fa.svg` |
+| Repubblica Ceca      | `czechia.svg`             | `1f1e8-1f1ff.svg` |
+| Russia               | `russia.svg`              | `1f1f7-1f1fa.svg` |
+| San Marino           | `san-marino.svg`          | `1f1f8-1f1f2.svg` |
+| Città del Vaticano   | `vatican-city.svg`        | `1f1fb-1f1e6.svg` |
+| Malta                | `malta.svg`               | `1f1f2-1f1f9.svg` |
+| Corea del Sud        | `south-korea.svg`         | `1f1f0-1f1f7.svg` |
+| Thailandia           | `thailand.svg`            | `1f1f9-1f1ed.svg` |
+| Vietnam              | `vietnam.svg`             | `1f1fb-1f1f3.svg` |
+| Indonesia            | `indonesia.svg`           | `1f1ee-1f1e9.svg` |
+| Nepal                | `nepal.svg`               | `1f1f3-1f1f5.svg` |
+| Filippine            | `philippines.svg`         | `1f1f5-1f1ed.svg` |
+| Turchia              | `turkey.svg`              | `1f1f9-1f1f7.svg` |
+| Marocco              | `morocco.svg`             | `1f1f2-1f1e6.svg` |
+| Sudafrica            | `south-africa.svg`        | `1f1ff-1f1e6.svg` |
+| Kenya                | `kenya.svg`               | `1f1f0-1f1ea.svg` |
+| Nigeria              | `nigeria.svg`             | `1f1f3-1f1ec.svg` |
+| Senegal              | `senegal.svg`             | `1f1f8-1f1f3.svg` |
+| Ghana                | `ghana.svg`               | `1f1ec-1f1ed.svg` |
+| Etiopia              | `ethiopia.svg`            | `1f1ea-1f1f9.svg` |
+| Tunisia              | `tunisia.svg`             | `1f1f9-1f1f3.svg` |
+| Cile                 | `chile.svg`               | `1f1e8-1f1f1.svg` |
+| Perù                 | `peru.svg`                | `1f1f5-1f1ea.svg` |
+| Colombia             | `colombia.svg`            | `1f1e8-1f1f4.svg` |
+| Cuba                 | `cuba.svg`                | `1f1e8-1f1fa.svg` |
+| Giamaica             | `jamaica.svg`             | `1f1ef-1f1f2.svg` |
+| Uruguay              | `uruguay.svg`             | `1f1fa-1f1fe.svg` |
+| Nuova Zelanda        | `new-zealand.svg`         | `1f1f3-1f1ff.svg` |
+| Figi                 | `fiji.svg`                | `1f1eb-1f1ef.svg` |
+| Statua della Libertà | `statue-of-liberty.svg`   | `1f5fd.svg`       |
+| monte Fuji           | `mount-fuji.svg`          | `1f5fb.svg`       |
+| torii                | `shinto-shrine.svg`       | `26e9.svg`        |
+| lama                 | `llama.svg`               | `1f999.svg`       |
+| bisonte              | `bison.svg`               | `1f9ac.svg`       |
+| Europa e Africa      | `globe-europe-africa.svg` | `1f30d.svg`       |
+| le Americhe          | `globe-americas.svg`      | `1f30e.svg`       |
+| ghiacciaio, Everest  | `snow-mountain.svg`       | `1f3d4.svg`       |
+| castello (mappa)     | `castle.svg`              | `1f3f0.svg`       |
+| tenda (mappa)        | `tent.svg`                | `26fa.svg`        |
+
+### Illustrazioni originali di Little Geografia
+
+Create appositamente per Little Geografia, con uno stile vettoriale piatto e un
+viewBox 36 × 36. Non sono Twemoji e nessun servizio di generazione immagini è
+stato usato. Licenza CC BY 4.0, attribuzione “Little Geografia contributors —
+original illustrations, CC BY 4.0”.
+
+- Paesaggi: `archipelago.svg`, `gulf.svg`, `hill.svg`, `valley.svg`, `oasis.svg`.
+- Luoghi del mondo: `pyramids.svg`, `eiffel-tower.svg`.
+
+La cartina d'Italia e lo schema del fiume non sono file: sono disegnati in SVG
+direttamente nei componenti, da coordinate approssimate.
+
 ## Aggiunte di Little Italiano (sillabe con GN, NI, GLI, LI e SC)
 
 Gli SVG seguenti sono stati copiati senza modifiche dalla revisione pinnata

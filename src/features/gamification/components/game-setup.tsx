@@ -48,6 +48,8 @@ type Props = {
    * le singole voci. Alternativa a `groups`, per i giochi con molte voci di categorie diverse.
    */
   sections?: readonly SetupGroup[];
+  /** Il testo del pulsante che apre una sezione. */
+  sectionOpenLabel?: string;
   limits?: readonly LimitOption[];
   intro?: string;
   startLabel?: string;
@@ -81,6 +83,7 @@ export function GameSetup({
   items = [],
   groups,
   sections,
+  sectionOpenLabel = "Scegli le parole",
   limits,
   intro,
   startLabel = "Cominciamo",
@@ -264,10 +267,10 @@ export function GameSetup({
                         className="game-setup-section-open"
                         aria-expanded={isOpen}
                         aria-controls={panelId}
-                        aria-label={`${isOpen ? "Chiudi" : "Scegli le parole"}: ${section.label}`}
+                        aria-label={`${isOpen ? "Chiudi" : sectionOpenLabel}: ${section.label}`}
                         onClick={() => toggleOpen(section.id)}
                       >
-                        {isOpen ? "Chiudi" : "Scegli le parole"}
+                        {isOpen ? "Chiudi" : sectionOpenLabel}
                         <ChevronDown size={16} aria-hidden="true" />
                       </button>
                     </div>

@@ -79,11 +79,17 @@
 .subject-logic .art-odd-one-out {
   background-color: #f7e9e2;
 }
-.subject-logic .art-sizes {
+.subject-logic .art-matrices {
   background-color: #fbf0d6;
 }
-.subject-logic .art-directions {
+.subject-logic .art-riddles {
+  background-color: #f3e6ef;
+}
+.subject-logic .art-robot {
   background-color: #e4f0e8;
+}
+.subject-logic .art-scales {
+  background-color: #e6eef0;
 }
 .subject-logic .art-mixed {
   background-color: #ece8f5;
@@ -118,29 +124,30 @@
   font-size: 25px;
   font-weight: 900;
 }
-.subject-logic .art-grid-scene {
-  grid-template-columns: repeat(2, 44px);
-  grid-template-rows: repeat(2, 44px);
-  gap: 6px;
-  padding-bottom: 22px;
+.subject-logic .logic-art-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, 34px);
+  gap: 5px;
+  transform: rotate(-3deg);
 }
-.subject-logic .art-grid-cell {
+.subject-logic .logic-art-matrix > * {
   display: grid;
   place-items: center;
-  border: 1px solid #cfe0d5;
-  border-radius: 9px;
-  background: #ffffffa8;
-  color: #7d8f84;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  background: #ffffffb8;
 }
-.subject-logic .art-grid-cell.is-start {
-  color: #4f7a5c;
-  background: #dceee2;
-  border-color: #b7d8c2;
+.subject-logic .logic-art-matrix .logic-art-question {
+  font-size: 18px;
+  border-width: 1.5px;
 }
-.subject-logic .art-grid-cell.is-target {
-  color: #b18a2e;
-  background: #fff2c9;
-  border-color: #eadba4;
+.subject-logic .game-art .logic-board {
+  width: 180px;
+  transform: rotate(-2deg);
+}
+.subject-logic .game-art .logic-scale {
+  width: 200px;
 }
 .subject-logic .art-sticker {
   z-index: 2;
@@ -151,11 +158,17 @@
 .subject-logic .label-odd-one-out {
   color: #a5664d;
 }
-.subject-logic .label-sizes {
+.subject-logic .label-matrices {
   color: #94701f;
 }
-.subject-logic .label-directions {
+.subject-logic .label-riddles {
+  color: #9a4f7c;
+}
+.subject-logic .label-robot {
   color: #4f7a5c;
+}
+.subject-logic .label-scales {
+  color: #3e7480;
 }
 .subject-logic .label-mixed {
   color: #6f5c9a;
@@ -213,55 +226,257 @@
   font-size: 31px;
   font-weight: 900;
 }
-.subject-logic .logic-sizes-hint {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 13px;
-  text-align: center;
-  color: #68798a;
-  font-size: 12px;
-  line-height: 1.7;
-}
-.subject-logic .sizes-mark {
+/* Testi (numeri e lettere) e figure dentro le caselle. */
+.subject-logic .logic-text-tile {
   display: grid;
   place-items: center;
-  width: 66px;
-  height: 66px;
-  border: 1px solid #e7d9ac;
-  border-radius: 50%;
-  background: #fffdf5;
-  color: #a8863e;
-  box-shadow: 0 8px 16px #27343f10;
-}
-.subject-logic .logic-grid {
-  display: grid;
-  gap: 6px;
-  width: min(100%, 300px);
-  padding: 10px;
-  border: 1px solid #dbe6f1;
+  min-width: 58px;
+  height: 58px;
+  padding: 0 10px;
   border-radius: 14px;
-  background: #ffffffb8;
+  background: #fff;
+  border: 1px solid #dbe6f1;
+  color: #2f4c6a;
+  font-family: var(--font-nunito), sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+  box-shadow: 0 6px 12px #27343f0d;
 }
-.subject-logic .logic-cell {
+.subject-logic .logic-tile-image {
+  display: block;
+  filter: drop-shadow(0 5px 8px #27343f14);
+}
+
+/* Il quadrato magico. */
+.subject-logic .logic-matrix {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 18px;
+  background: #ffffffb8;
+  border: 1px solid #dbe6f1;
+}
+.subject-logic .logic-matrix-cell {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border-radius: 12px;
+  background: #f3f6fb;
+}
+.subject-logic .logic-matrix-cell.is-blank {
+  border: 2px dashed #a9bdd6;
+  background: #fff;
+  color: #476f9e;
+  font-family: var(--font-nunito), sans-serif;
+  font-size: 32px;
+  font-weight: 900;
+}
+
+/* Chi sono? */
+.subject-logic .logic-clues {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 460px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.subject-logic .logic-clues li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e6dcea;
+  font-size: 18px;
+  font-weight: 800;
+  color: #3b3550;
+  box-shadow: 0 6px 12px #27343f0b;
+}
+.subject-logic .logic-clue-number {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #f3e6ef;
+  color: #9a4f7c;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+/* Il robot programmatore. */
+.subject-logic .logic-robot-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+}
+.subject-logic .logic-board {
+  display: grid;
+  gap: 5px;
+  width: min(100%, 340px);
+  padding: 9px;
+  border-radius: 16px;
+  background: #ffffffb8;
+  border: 1px solid #dbe6f1;
+}
+.subject-logic .logic-board-cell {
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 1;
-  border: 1px solid #e0e8f1;
   border-radius: 9px;
   background: #eef3f9;
-  color: #8b9aab;
+  border: 1px solid #e0e8f1;
 }
-.subject-logic .logic-cell.is-start {
-  color: #3f6f9e;
-  background: #e2eef8;
-  border-color: #bdd4e8;
+.subject-logic .logic-board-cell img {
+  width: 70%;
+  height: 70%;
 }
-.subject-logic .logic-cell.is-target {
+.subject-logic .logic-board-cell.is-rock {
+  background: #ebe7e1;
+}
+.subject-logic .logic-board-cell.is-start {
+  color: #fff;
+  background: #476f9e;
+  border-color: #355879;
+}
+.subject-logic .logic-board-cell.is-target {
   color: #b18a2e;
   background: #fff3cd;
   border-color: #eadba4;
 }
+.subject-logic .logic-board-mark {
+  display: grid;
+  place-items: center;
+  width: 70%;
+  height: 70%;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #e0604c;
+  color: #b5523b;
+  font-family: var(--font-nunito), sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+}
+.subject-logic .logic-board.is-compact {
+  width: 66px;
+  gap: 1px;
+  padding: 2px;
+  border-radius: 6px;
+}
+.subject-logic .logic-board.is-compact .logic-board-cell {
+  border-radius: 2px;
+  border-width: 0;
+}
+.subject-logic .logic-board.is-compact .logic-board-mark {
+  font-size: 7px;
+  border-width: 1px;
+}
+.subject-logic .logic-program-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #dbe6f1;
+}
+.subject-logic .logic-program-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #476f9e;
+}
+.subject-logic .logic-program {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.subject-logic .logic-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border-radius: 10px;
+  background: #e9f0f8;
+  color: #2f5a86;
+  font-weight: 900;
+}
+.subject-logic .logic-step.is-blank {
+  background: #fff;
+  border: 2px dashed #a9bdd6;
+}
+.subject-logic .logic-step-question {
+  font-family: var(--font-nunito), sans-serif;
+  font-size: 20px;
+  line-height: 1;
+}
+.subject-logic .logic-step-times {
+  font-size: 14px;
+}
+.subject-logic .logic-letter-option {
+  font-family: var(--font-nunito), sans-serif;
+  font-size: 34px;
+  font-weight: 900;
+  color: #b5523b;
+}
+
+/* Le bilance. */
+.subject-logic .logic-scales {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+.subject-logic .logic-scale {
+  width: 250px;
+  height: auto;
+  padding: 4px;
+  border-radius: 16px;
+  background: #ffffffb8;
+  border: 1px solid #dbe6f1;
+}
+.subject-logic .logic-scale.is-compact {
+  width: 72px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.subject-logic .scale-stand {
+  fill: #8a9bb0;
+}
+.subject-logic .scale-beam {
+  stroke: #5d7086;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.subject-logic .scale-pivot {
+  fill: #e8b83e;
+  stroke: #5d7086;
+  stroke-width: 2;
+}
+.subject-logic .scale-string {
+  stroke: #a9b6c4;
+  stroke-width: 1.4;
+}
+.subject-logic .scale-dish {
+  fill: #c9d4df;
+  stroke: #8a9bb0;
+  stroke-width: 1.5;
+}
+
 .subject-logic .logic-answer-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
@@ -275,11 +490,18 @@
   transition: transform 0.15s;
 }
 .subject-logic .logic-option.answer-muted .logic-shape,
-.subject-logic .logic-option.answer-muted .logic-arrow-option {
+.subject-logic .logic-option.answer-muted .logic-arrow-option,
+.subject-logic .logic-option.answer-muted .logic-tile-image,
+.subject-logic .logic-option.answer-muted .logic-text-tile,
+.subject-logic .logic-option.answer-muted .logic-path-choice {
   opacity: 0.4;
 }
 .subject-logic .logic-option.is-arrow {
   min-height: 120px;
+}
+.subject-logic .logic-answer-grid.is-wide {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 720px;
 }
 .subject-logic .logic-arrow-option {
   display: flex;
@@ -297,30 +519,6 @@
   gap: 8px;
   color: #3f6f9e;
 }
-.subject-logic .logic-path-option {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-}
-.subject-logic .logic-path-step {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.subject-logic .logic-path-arrow {
-  color: #9db2c7;
-  font-size: 21px;
-  font-weight: 900;
-  line-height: 1;
-}
-.subject-logic .logic-path-caption {
-  font-size: 10px;
-  font-weight: 800;
-  line-height: 1.25;
-  text-align: center;
-}
-
 /* Riepilogo */
 .subject-logic .logic-review-visual {
   display: flex;
@@ -330,22 +528,6 @@
   gap: 3px;
   max-width: 132px;
   flex-shrink: 0;
-}
-.subject-logic .logic-review-arrow,
-.subject-logic .logic-review-path {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  color: #3f6f9e;
-  background: #e9f0f8;
-}
-.subject-logic .logic-review-path .logic-path-option {
-  gap: 1px;
-}
-.subject-logic .logic-review-path .logic-path-arrow {
-  font-size: 15px;
 }
 .subject-logic .logic-review-note {
   margin-top: 6px;
@@ -377,8 +559,12 @@
     height: 56px;
     font-size: 26px;
   }
-  .subject-logic .logic-grid {
-    width: min(100%, 250px);
+  .subject-logic .logic-matrix-cell {
+    width: 64px;
+    height: 64px;
+  }
+  .subject-logic .logic-answer-grid.is-wide {
+    grid-template-columns: minmax(0, 1fr);
   }
   .subject-logic .logic-option {
     min-height: 120px;

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
@@ -8,6 +9,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Bot,
   Check,
   Dices,
   Flower2,
@@ -15,6 +17,7 @@ import {
   House,
   Puzzle,
   RotateCcw,
+  Search,
   Sparkles,
   Sprout,
   Star,
@@ -24,22 +27,23 @@ import {
 } from "lucide-react";
 import { LogicShape } from "@/features/logic/components/logic-shape";
 import {
-  createRound,
   directionLabel,
+  createRound,
   games,
-  gameStickers,
   optionById,
   scoreRound,
   selectedOptionLabel,
+  type Board,
   type Direction,
   type Game,
   type LogicGameId,
-  type Grid,
   type Option,
   type Question,
   type Round,
   type RoundConfig,
-  type ShapeToken,
+  type Scale,
+  type Step,
+  type Tile,
 } from "@/features/logic/data/games";
 import { ProgressBanner } from "@/features/gamification/components/progress-banner";
 import { RoundRewards } from "@/features/gamification/components/round-rewards";
@@ -122,29 +126,154 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-const artTokens: Record<LogicGameId, ShapeToken[]> = {
+/* ------------------------------------------------------------------ */
+/* Pezzi grafici                                                      */
+/* ------------------------------------------------------------------ */
+
+function TileView({ tile, size }: { tile: Tile; size?: number }) {
+  if (tile.shape) return <LogicShape token={tile.shape} size={size} />;
+  if (tile.image) {
+    const dimension = size ?? 64;
+    return (
+      <Image
+        className="logic-tile-image"
+        src={`/illustrations/${tile.image}.svg`}
+        alt=""
+        width={dimension}
+        height={dimension}
+        unoptimized
+      />
+    );
+  }
+  return (
+    <span className="logic-text-tile" style={size ? { fontSize: Math.max(14, size * 0.5) } : undefined}>
+      {tile.text}
+    </span>
+  );
+}
+
+function DirectionGlyph({ direction, size = 22 }: { direction: Direction; size?: number }) {
+  if (direction === "up") return <ArrowUp size={size} aria-hidden="true" />;
+  if (direction === "down") return <ArrowDown size={size} aria-hidden="true" />;
+  if (direction === "left") return <ArrowLeft size={size} aria-hidden="true" />;
+  return <ArrowRight size={size} aria-hidden="true" />;
+}
+
+function StepChip({ step, blank = false, size = 22 }: { step: Step; blank?: boolean; size?: number }) {
+  return (
+    <span className={`logic-step ${blank ? "is-blank" : ""}`}>
+      {blank ? <span className="logic-step-question">?</span> : <DirectionGlyph direction={step.direction} size={size} />}
+      <span className="logic-step-times">× {step.times}</span>
+    </span>
+  );
+}
+
+function ProgramStrip({ program, blank, size }: { program: readonly Step[]; blank?: number; size?: number }) {
+  return (
+    <span className="logic-program" aria-hidden="true">
+      {program.map((step, index) => (
+        <StepChip key={index} step={step} blank={index === blank} size={size} />
+      ))}
+    </span>
+  );
+}
+
+function BoardView({ board, compact = false }: { board: Board; compact?: boolean }) {
+  const cells = Array.from({ length: board.cols * board.rows }, (_, index) => index);
+  const position = (cell: number) => `riga ${Math.floor(cell / board.cols) + 1}, colonna ${(cell % board.cols) + 1}`;
+  const parts = [`robot in ${position(board.start)}`];
+  if (board.target !== undefined) parts.push(`stella in ${position(board.target)}`);
+  parts.push(`sassi in ${board.rocks.map(position).join("; ")}`);
+  for (const mark of board.marks ?? []) parts.push(`casella ${mark.letter} in ${position(mark.cell)}`);
+  return (
+    <div
+      className={`logic-board ${compact ? "is-compact" : ""}`}
+      style={{ gridTemplateColumns: `repeat(${board.cols}, minmax(0, 1fr))` }}
+      role="img"
+      aria-label={`Griglia di ${board.cols} colonne e ${board.rows} righe: ${parts.join("; ")}.`}
+    >
+      {cells.map((cell) => {
+        const mark = board.marks?.find((entry) => entry.cell === cell);
+        return (
+          <span
+            key={cell}
+            className={`logic-board-cell ${cell === board.start ? "is-start" : ""} ${cell === board.target ? "is-target" : ""} ${board.rocks.includes(cell) ? "is-rock" : ""}`}
+          >
+            {cell === board.start && <Bot size={compact ? 10 : 26} aria-hidden="true" />}
+            {cell === board.target && <Star size={compact ? 10 : 24} fill="currentColor" aria-hidden="true" />}
+            {board.rocks.includes(cell) && !compact && (
+              <Image src="/illustrations/rock.svg" alt="" width={34} height={34} unoptimized />
+            )}
+            {mark && <span className="logic-board-mark">{mark.letter}</span>}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function scaleLabel(scale: Scale): string {
+  const side = (tiles: Tile[]) => `${tiles.length} ${tiles.length === 1 ? "forma" : "forme"}`;
+  if (scale.tilt === "even") return `Bilancia in equilibrio: ${side(scale.left)} a sinistra, ${side(scale.right)} a destra`;
+  return `Bilancia: il piatto ${scale.tilt === "left" ? "di sinistra" : "di destra"} è più in basso, quindi pesa di più`;
+}
+
+/** Una bilancia a due piatti: il piatto più pesante scende. */
+function ScaleView({ scale, compact = false }: { scale: Scale; compact?: boolean }) {
+  const angle = scale.tilt === "left" ? -11 : scale.tilt === "right" ? 11 : 0;
+  const radians = (angle * Math.PI) / 180;
+  const arm = 78;
+  const pivot = { x: 110, y: 46 };
+  const ends = [-1, 1].map((sign) => ({
+    x: pivot.x + sign * arm * Math.cos(radians),
+    y: pivot.y + sign * arm * Math.sin(radians),
+  }));
+  const item = 26;
+  const pan = (tiles: Tile[], end: { x: number; y: number }, key: string) => {
+    const dishY = end.y + 46;
+    const width = tiles.length * (item + 3) - 3;
+    return (
+      <g key={key}>
+        <line x1={end.x} y1={end.y} x2={end.x - 26} y2={dishY} className="scale-string" />
+        <line x1={end.x} y1={end.y} x2={end.x + 26} y2={dishY} className="scale-string" />
+        <path d={`M${end.x - 34} ${dishY} Q${end.x} ${dishY + 16} ${end.x + 34} ${dishY} Z`} className="scale-dish" />
+        {tiles.map((tile, index) => (
+          <g key={index} transform={`translate(${end.x - width / 2 + index * (item + 3)} ${dishY - item + 2})`}>
+            <TileView tile={tile} size={item} />
+          </g>
+        ))}
+      </g>
+    );
+  };
+  return (
+    <svg className={`logic-scale ${compact ? "is-compact" : ""}`} viewBox="0 0 220 140" role="img" aria-label={scaleLabel(scale)}>
+      <path d="M110 46 L96 128 L124 128 Z" className="scale-stand" />
+      <rect x="82" y="126" width="56" height="8" rx="4" className="scale-stand" />
+      <line x1={ends[0].x} y1={ends[0].y} x2={ends[1].x} y2={ends[1].y} className="scale-beam" />
+      <circle cx={pivot.x} cy={pivot.y} r="6" className="scale-pivot" />
+      {pan(scale.left, ends[0], "left")}
+      {pan(scale.right, ends[1], "right")}
+    </svg>
+  );
+}
+
+const artTokens: Partial<Record<LogicGameId, Tile[]>> = {
   patterns: [
-    { kind: "circle", color: "coral", size: "medium" },
-    { kind: "square", color: "coral", size: "medium" },
-    { kind: "circle", color: "coral", size: "medium" },
+    { shape: { kind: "arrow", color: "coral", size: "medium", rotation: 0 } },
+    { shape: { kind: "arrow", color: "coral", size: "medium", rotation: 90 } },
+    { shape: { kind: "arrow", color: "coral", size: "medium", rotation: 180 } },
   ],
-  "odd-one-out": [
-    { kind: "circle", color: "coral", size: "medium" },
-    { kind: "square", color: "coral", size: "medium" },
-    { kind: "triangle", color: "coral", size: "medium" },
-    { kind: "star", color: "sky", size: "medium" },
+  "odd-one-out": [{ image: "bird" }, { image: "butterfly" }, { image: "dog" }, { image: "bee" }],
+  riddles: [
+    { shape: { kind: "circle", color: "sky", size: "medium" } },
+    { shape: { kind: "star", color: "sun", size: "medium" } },
+    { shape: { kind: "heart", color: "coral", size: "medium" } },
   ],
-  sizes: [
-    { kind: "circle", color: "sun", size: "small" },
-    { kind: "circle", color: "sun", size: "medium" },
-    { kind: "circle", color: "sun", size: "large" },
-  ],
-  directions: [],
   mixed: [
-    { kind: "star", color: "sun", size: "medium" },
-    { kind: "diamond", color: "violet", size: "medium" },
-    { kind: "heart", color: "coral", size: "medium" },
-    { kind: "triangle", color: "green", size: "medium" },
+    { shape: { kind: "star", color: "sun", size: "medium" } },
+    { shape: { kind: "dots", color: "violet", size: "medium", count: 3 } },
+    { shape: { kind: "heart", color: "coral", size: "medium" } },
+    { text: "7" },
   ],
 };
 
@@ -152,28 +281,51 @@ function GameArt({ game }: { game: Game }) {
   return (
     <div className={`game-art art-${game.id}`} aria-hidden="true">
       <Sparkles className="art-spark" size={22} />
-      {game.id === "directions" ? (
-        <div className="logic-art-scene art-grid-scene">
-          <span className="art-grid-cell" />
-          <span className="art-grid-cell is-start">
-            <Sprout size={17} />
-          </span>
-          <span className="art-grid-cell" />
-          <span className="art-grid-cell is-target">
-            <Star size={16} fill="currentColor" />
-          </span>
+      {game.id === "robot" ? (
+        <div className="logic-art-scene">
+          <BoardView board={{ cols: 4, rows: 2, start: 0, target: 7, rocks: [2, 5] }} />
+        </div>
+      ) : game.id === "scales" ? (
+        <div className="logic-art-scene">
+          <ScaleView
+            scale={{
+              left: [{ shape: { kind: "star", color: "sun", size: "medium" } }],
+              right: [{ shape: { kind: "circle", color: "sky", size: "medium" } }],
+              tilt: "left",
+            }}
+          />
+        </div>
+      ) : game.id === "matrices" ? (
+        <div className="logic-art-scene">
+          <div className="logic-art-matrix">
+            {(["circle", "square", "triangle", "square", "triangle", "circle", "triangle", "circle"] as const).map(
+              (kind, index) => (
+                <LogicShape
+                  key={index}
+                  token={{ kind, color: (["sky", "coral", "green"] as const)[index % 3], size: "small" }}
+                  size={22}
+                />
+              ),
+            )}
+            <span className="logic-art-question">?</span>
+          </div>
         </div>
       ) : (
         <div className="logic-art-scene">
           <div className="logic-art-row">
-            {artTokens[game.id].map((token, index) => (
-              <LogicShape key={index} token={token} />
+            {(artTokens[game.id] ?? []).map((tile, index) => (
+              <TileView key={index} tile={tile} size={44} />
             ))}
             {game.id === "patterns" && <span className="logic-art-question">?</span>}
+            {game.id === "riddles" && (
+              <span className="logic-art-question">
+                <Search size={20} />
+              </span>
+            )}
           </div>
         </div>
       )}
-      <span className="art-sticker">{gameStickers[game.id]}</span>
+      <span className="art-sticker">{game.sticker}</span>
       <Star className="art-star" size={23} />
     </div>
   );
@@ -200,10 +352,10 @@ export function Dashboard() {
             <span>esploratore!</span>
             <Flower2 className="hello-flower" aria-hidden="true" />
           </h1>
-          <p>Guarda bene, pensa un po&apos; e scopri la forma che manca.</p>
+          <p>Regole nascoste, indizi da detective, robot da programmare e bilance da far pendere.</p>
         </div>
         <div className="welcome-art logic-hero" aria-hidden="true">
-          <span className="welcome-bubble">Cosa viene dopo?</span>
+          <span className="welcome-bubble">Qual è la regola?</span>
           <LogicShape token={{ kind: "circle", color: "sun", size: "large" }} className="hero-shape shape-one" />
           <LogicShape token={{ kind: "square", color: "sky", size: "medium" }} className="hero-shape shape-two" />
           <LogicShape token={{ kind: "star", color: "coral", size: "medium" }} className="hero-shape shape-three" />
@@ -233,7 +385,7 @@ export function Dashboard() {
                 <p>{game.description}</p>
                 <div className="game-card-bottom">
                   <span>
-                    <Puzzle size={15} /> Domande a scelta <span>/</span> al tuo ritmo
+                    <Puzzle size={15} /> Sfide sempre nuove <span>/</span> al tuo ritmo
                   </span>
                   <span className="play-arrow">
                     <ArrowRight size={20} />
@@ -250,7 +402,7 @@ export function Dashboard() {
         </span>
         <div>
           <h2 id="surprise-title">Oggi mi lascio sorprendere!</h2>
-          <p>Una sequenza, un intruso, un percorso di frecce: scegliamo una sfida per te.</p>
+          <p>Una griglia, un indovinello, un robot o una bilancia: scegliamo una sfida per te.</p>
         </div>
         <button className="button button-primary" onClick={surprise}>
           Scegli per me <ArrowRight size={17} />
@@ -263,80 +415,24 @@ export function Dashboard() {
   );
 }
 
-function DirectionGlyph({ direction, size = 34 }: { direction: Direction; size?: number }) {
-  if (direction === "up") return <ArrowUp size={size} aria-hidden="true" />;
-  if (direction === "down") return <ArrowDown size={size} aria-hidden="true" />;
-  if (direction === "left") return <ArrowLeft size={size} aria-hidden="true" />;
-  return <ArrowRight size={size} aria-hidden="true" />;
-}
-
-function Sequence({ tokens }: { tokens: ShapeToken[] }) {
-  return (
-    <div className="logic-sequence">
-      {tokens.map((token, index) => (
-        <span className="logic-sequence-item" key={index}>
-          <LogicShape token={token} />
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function LogicGrid({ grid }: { grid: Grid }) {
-  const cells = Array.from({ length: grid.cols * grid.rows }, (_, index) => index);
-  const position = (cell: number) => `colonna ${(cell % grid.cols) + 1}, riga ${Math.floor(cell / grid.cols) + 1}`;
-  return (
-    <div
-      className="logic-grid"
-      style={{ gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))` }}
-      role="img"
-      aria-label={`Griglia ${grid.cols} colonne per ${grid.rows} righe: esploratore in ${position(grid.start)}; stella in ${position(grid.target)}.`}
-    >
-      {cells.map((cell) => (
-        <span
-          key={cell}
-          className={`logic-cell ${cell === grid.start ? "is-start" : ""} ${cell === grid.target ? "is-target" : ""}`}
-        >
-          {cell === grid.start && <Sprout size={19} aria-hidden="true" />}
-          {cell === grid.target && <Star size={18} fill="currentColor" aria-hidden="true" />}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function PathArrows({ path, size = 30 }: { path: Direction[]; size?: number }) {
-  return (
-    <span className="logic-path-option" aria-hidden="true">
-      {path.map((direction, index) => (
-        <span className="logic-path-step" key={index}>
-          <DirectionGlyph direction={direction} size={size} />
-          {index < path.length - 1 && <span className="logic-path-arrow">›</span>}
-        </span>
-      ))}
-    </span>
-  );
-}
-
 function OptionVisual({ option }: { option: Option }) {
-  if (option.shape) return <LogicShape token={option.shape} />;
-  if (option.path) {
+  if (option.tile) return <TileView tile={option.tile} />;
+  if (option.program) {
     return (
       <span className="logic-path-choice" aria-hidden="true">
-        <PathArrows path={option.path} />
-        <span className="logic-path-caption">{option.label}</span>
+        <ProgramStrip program={option.program} />
       </span>
     );
   }
-  if (option.arrow) {
+  if (option.step) {
     return (
       <span className="logic-arrow-option" aria-hidden="true">
-        <DirectionGlyph direction={option.arrow} />
-        <span>{directionLabel(option.arrow)}</span>
+        <StepChip step={option.step} size={30} />
+        <span>{directionLabel(option.step.direction)}</span>
       </span>
     );
   }
-  return null;
+  return <span className="logic-letter-option">{option.id}</span>;
 }
 
 function AudioButton({ text, className = "" }: { text: string; className?: string }) {
@@ -354,6 +450,99 @@ function AudioButton({ text, className = "" }: { text: string; className?: strin
   );
 }
 
+function QuestionStage({ question }: { question: Question }) {
+  if (question.kind === "patterns" && question.sequence) {
+    return (
+      <div className="logic-sequence logic-sequence-question">
+        {question.sequence.map((tile, position) =>
+          position === question.blankIndex ? (
+            <span className="logic-question-tile" key={position} aria-label="casella mancante">
+              ?
+            </span>
+          ) : (
+            <span className="logic-sequence-item" key={position}>
+              <TileView tile={tile} />
+            </span>
+          ),
+        )}
+        {question.blankIndex === undefined && (
+          <span className="logic-question-tile" aria-hidden="true">
+            ?
+          </span>
+        )}
+      </div>
+    );
+  }
+  if (question.kind === "odd-one-out" && question.sequence) {
+    return (
+      <div className="logic-sequence">
+        {question.sequence.map((tile, index) => (
+          <span className="logic-sequence-item" key={index}>
+            <TileView tile={tile} />
+          </span>
+        ))}
+      </div>
+    );
+  }
+  if (question.matrix) {
+    const { matrix } = question;
+    return (
+      <div className="logic-matrix" style={{ gridTemplateColumns: `repeat(${matrix.size}, 1fr)` }}>
+        {matrix.cells.map((tile, index) =>
+          index === matrix.blank ? (
+            <span key={index} className="logic-matrix-cell is-blank" aria-label="casella mancante">
+              ?
+            </span>
+          ) : (
+            <span key={index} className="logic-matrix-cell">
+              <TileView tile={tile} size={tile.shape?.size === "small" ? 32 : tile.shape?.size === "large" ? 62 : 48} />
+            </span>
+          ),
+        )}
+      </div>
+    );
+  }
+  if (question.clues) {
+    return (
+      <ol className="logic-clues">
+        {question.clues.map((clue, index) => (
+          <li key={clue}>
+            <span className="logic-clue-number" aria-hidden="true">
+              <Search size={15} /> {index + 1}
+            </span>
+            {clue}
+          </li>
+        ))}
+      </ol>
+    );
+  }
+  if (question.board) {
+    return (
+      <div className="logic-robot-stage">
+        <BoardView board={question.board} />
+        {question.program && (
+          <div className="logic-program-card">
+            <span className="logic-program-title">
+              <Bot size={17} aria-hidden="true" /> Il programma
+            </span>
+            <ProgramStrip program={question.program} blank={question.programBlank} size={26} />
+          </div>
+        )}
+      </div>
+    );
+  }
+  if (question.scales) {
+    return (
+      <div className="logic-scales">
+        {question.scales.map((scale, index) => (
+          <ScaleView key={index} scale={scale} />
+        ))}
+      </div>
+    );
+  }
+  return null;
+}
+
 function QuestionCard({ round, game }: { round: Round; game: Game }) {
   const { answer } = usePlay();
   const router = useRouter();
@@ -365,6 +554,8 @@ function QuestionCard({ round, game }: { round: Round; game: Game }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const correct = selected === question.answer;
+  const spoken = [question.prompt, question.instruction, ...(question.clues ?? [])].join(" ");
+  const subtitle = games.find((entry) => entry.id === question.kind)?.subtitle ?? game.subtitle;
 
   useEffect(() => {
     titleRef.current?.focus();
@@ -380,6 +571,7 @@ function QuestionCard({ round, game }: { round: Round; game: Game }) {
     if (index === total - 1) router.push(`/logic/play/${game.id}/result`);
   }
 
+  const wide = question.options.some((option) => option.program);
   return (
     <>
       <div className="game-toolbar">
@@ -387,7 +579,7 @@ function QuestionCard({ round, game }: { round: Round; game: Game }) {
           <ArrowLeft size={17} /> Tutti i giochi
         </Link>
         <span className="toolbar-title">
-          {game.subtitle} <span>&middot; {total} domande</span>
+          {game.title} <span>&middot; {total} sfide</span>
         </span>
         <span className="round-counter">
           {index + 1} <span>/ {total}</span>
@@ -395,48 +587,19 @@ function QuestionCard({ round, game }: { round: Round; game: Game }) {
       </div>
       <ProgressTrack index={index} total={total} />
       <div className="question-heading">
-        <span className="eyebrow">{game.subtitle.toUpperCase()}</span>
+        <span className="eyebrow">{subtitle.toUpperCase()}</span>
         <h1 tabIndex={-1} ref={titleRef}>
           {question.prompt}
         </h1>
         <p className="logic-instruction">
           {question.instruction}
-          <AudioButton text={`${question.prompt}. ${question.instruction}`} />
+          <AudioButton text={spoken} />
         </p>
       </div>
       <section className={`question-stage logic-stage art-${question.kind}`} aria-label="Sfida di logica">
-        {question.kind === "patterns" && (
-          <div className="logic-sequence logic-sequence-question">
-            {question.sequence.map((token, position) =>
-              position === question.blankIndex ? (
-                <span className="logic-question-tile" key={position} aria-label="forma mancante">
-                  ?
-                </span>
-              ) : (
-                <span className="logic-sequence-item" key={position}>
-                  <LogicShape token={token} />
-                </span>
-              ),
-            )}
-            {question.blankIndex === undefined && (
-              <span className="logic-question-tile" aria-hidden="true">
-                ?
-              </span>
-            )}
-          </div>
-        )}
-        {question.kind === "odd-one-out" && <Sequence tokens={question.sequence} />}
-        {question.kind === "sizes" && (
-          <div className="logic-sizes-hint">
-            <span className="sizes-mark" aria-hidden="true">
-              <ArrowUp size={26} />
-            </span>
-            <p>Confronta le dimensioni con calma.</p>
-          </div>
-        )}
-        {question.kind === "directions" && question.grid && <LogicGrid grid={question.grid} />}
+        <QuestionStage question={question} />
       </section>
-      <div className="answer-grid logic-answer-grid" role="group" aria-label="Scegli una risposta">
+      <div className={`answer-grid logic-answer-grid ${wide ? "is-wide" : ""}`} role="group" aria-label="Scegli una risposta">
         {question.options.map((option, i) => {
           const isCorrect = option.id === question.answer;
           const isSelected = selected === option.id;
@@ -444,7 +607,7 @@ function QuestionCard({ round, game }: { round: Round; game: Game }) {
           return (
             <button
               key={option.id}
-              className={`answer-option logic-option ${option.arrow || option.path ? "is-arrow" : ""} ${feedback}`}
+              className={`answer-option logic-option ${option.step || option.program ? "is-arrow" : ""} ${feedback}`}
               disabled={selected !== null}
               aria-pressed={isSelected}
               aria-label={`${option.label}${selected !== null && isCorrect ? ", risposta corretta" : ""}`}
@@ -507,12 +670,12 @@ export function PlayGame({ game }: { game: Game }) {
             <GameArt game={game} />
             <span className="eyebrow">{game.subtitle}</span>
             <h1>{game.title}</h1>
-            <p>Scegli quante sfide e comincia quando vuoi.</p>
+            <p>{game.description}</p>
             <GameSetup
               key={game.id}
               world="logic"
               gameId={game.id}
-              intro="Nessuna fretta: guarda bene, poi scegli."
+              intro="Le sfide sono sempre nuove. Nessuna fretta: guarda bene, poi scegli."
               onStart={({ roundLength }) => {
                 start(game.id, { roundLength });
               }}
@@ -525,28 +688,15 @@ export function PlayGame({ game }: { game: Game }) {
 }
 
 function ReviewVisual({ question }: { question: Question }) {
-  if (question.sequence.length > 0) {
-    return (
-      <span className="logic-review-visual" aria-hidden="true">
-        {question.sequence.map((token, index) => (
-          <LogicShape key={index} token={token} size={26} />
-        ))}
-      </span>
-    );
-  }
   const correctOption = optionById(question, question.answer);
   return (
     <span className="logic-review-visual" aria-hidden="true">
-      {correctOption?.shape ? (
-        <LogicShape token={correctOption.shape} size={36} />
-      ) : correctOption?.path ? (
-        <span className="logic-review-path">
-          <PathArrows path={correctOption.path} size={21} />
-        </span>
-      ) : correctOption?.arrow ? (
-        <span className="logic-review-arrow">
-          <DirectionGlyph direction={correctOption.arrow} size={26} />
-        </span>
+      {question.board ? (
+        <BoardView board={question.board} compact />
+      ) : question.scales ? (
+        <ScaleView scale={question.scales[0]} compact />
+      ) : correctOption?.tile ? (
+        <TileView tile={correctOption.tile} size={36} />
       ) : (
         <Puzzle size={26} />
       )}

@@ -6,7 +6,7 @@ import { AppShell } from "@/features/logic/components/logic-app";
 export const metadata: Metadata = {
   title: "Little Logica | Guarda, pensa, scopri",
   description:
-    "Sequenze, intrusi, dimensioni e percorsi: piccoli giochi di logica per bambini, con forme colorate da osservare e scelte da fare al proprio ritmo.",
+    "Sequenze, intrusi, quadrati magici, indovinelli con indizi, un robot da programmare e bilance: giochi di logica per bambini, con sfide sempre nuove.",
 };
 
 export default function LogicLayout({ children }: LayoutProps<"/logic">) {

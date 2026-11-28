@@ -21,10 +21,10 @@ La home è un hub con sei mondi. Ogni mondo conserva il proprio carattere, i pro
 | `/time`                           | Dashboard di Little Orologio (5 giochi)  |
 | `/time/play/[gameId]`             | Partita                                  |
 | `/time/play/[gameId]/result`      | Riepilogo                                |
-| `/logic`                          | Dashboard di Little Logica (5 giochi)    |
+| `/logic`                          | Dashboard di Little Logica (7 giochi)    |
 | `/logic/play/[gameId]`            | Partita                                  |
 | `/logic/play/[gameId]/result`     | Riepilogo                                |
-| `/geography`                      | Dashboard di Little Geografia (4 giochi) |
+| `/geography`                      | Dashboard di Little Geografia (5 giochi) |
 | `/geography/play/[gameId]`        | Partita                                  |
 | `/geography/play/[gameId]/result` | Riepilogo                                |
 
@@ -76,6 +76,12 @@ src/
       components/logic-app.tsx
       components/logic-shape.tsx  forme SVG originali
       data/games.ts
+    geography/
+      components/geography-app.tsx
+      components/geography-maps.tsx  cartina d'Italia, fiume, mappa a quadretti
+      data/games.ts
+      data/countries.ts      paesi, capitali e bandiere simili
+      data/italy.ts          contorni approssimati dell'Italia
     gamification/
       components/            accesso, pillola, banner, pannello traguardi, provider React
       components/game-setup.tsx  schermata pre-gioco condivisa
@@ -131,7 +137,7 @@ Restano specifici di ogni mondo i dati, le illustrazioni, il layout delle domand
 - Lo zoom a pinza non è bloccato: il viewport non imposta `maximumScale`/`userScalable` e il testo resta selezionabile su touch screen (WCAG 1.4.4).
 - Il testo informativo usa almeno 12–13px e `--muted` ha contrasto ≥ 5:1 sullo sfondo chiaro; le etichette `9px` restano solo per decorazioni.
 - Dopo una risposta, English e Italiano riportano il focus sul pulsante “Avanti” con lo stesso pattern di Math, Orologio e Logica.
-- Little Logica ha il pulsante “Ascolta” per consegna e spiegazione, e la griglia 4×3 espone la posizione di partenza e della stella nell'`aria-label`.
+- Little Logica ha il pulsante “Ascolta” per consegna, indizi e spiegazione; la griglia del robot e le bilance descrivono nell'`aria-label` posizioni, sassi e quale piatto pesa di più.
 - Le parole inglesi fuori dal gameplay (setup e card della dashboard) sono marcate `lang="en"`.
 
 ### Stili con scope
@@ -141,7 +147,7 @@ Le app originali usavano nomi di classe uguali (`.game-card`, `.dashboard`, `.qu
 - `language.css` è scritto tutto sotto `.subject-language`.
 - `math.css` è scritto tutto sotto `.subject-math`.
 - Il layout di English applica `subject-language subject-english`, quello di Italiano `subject-language subject-italian`, quello di Math `subject-math`.
-- Little Geografia riusa il layout di Italiano applicando `subject-language subject-geography`; `geography.css` aggiunge colori, rosa dei venti e bandiere.
+- Little Geografia riusa il layout di Italiano applicando `subject-language subject-geography`; `geography.css` aggiunge colori, rosa dei venti, cartina d'Italia, schema del fiume e mappa a quadretti.
 - Little Orologio e Little Logica riusano il layout di Math applicando `subject-math subject-time` e `subject-math subject-logic`; i file `time.css` e `logic.css` contengono solo override e i pezzi specifici (quadrante, forme, colori).
 
 Quando si modifica uno stile condiviso, mantenere il prefisso `.subject-language` o `.subject-math`. Le differenze di un solo mondo vanno aggiunte come override mirati, ad esempio `.subject-language.subject-english .welcome-letter` o `.subject-math.subject-time .hero-clock`.
@@ -168,7 +174,7 @@ Ogni partita parte da una schermata di preparazione condivisa, in `src/features/
 
 - nei giochi con un elenco (inglese, italiano e orologio) si scelgono le voci da usare, con le azioni **Tutti** e **Nessuno**; servono almeno quattro voci. La scelta esplicita “Nessuno” sopravvive alla navigazione e al reload: `null` significa “non ancora impostata, prendi tutte le voci”, `[]` in memoria è “Nessuno”, e sul database quest'ultimo è salvato con il segnaposto `__none__` perché i record storici con `[]` significavano “tutto”. In Little Orologio le voci sono le dodici ore;
 - si sceglie il numero di domande della partita (4, 6, 8 o 10, oppure tutte le voci selezionate quando sono meno di 10);
-- in Little Math si sceglie anche il limite dei numeri (entro 10, 20 o 100), spostato qui dalla dashboard. Little Logica non ha un elenco di voci: si sceglie solo la lunghezza della partita.
+- in Little Math si sceglie anche il limite dei numeri (entro 10, 20 o 100), spostato qui dalla dashboard. Little Logica e la mappa di Geografia non hanno un elenco di voci: le domande sono generate ogni volta e si sceglie solo la lunghezza della partita.
 
 Le preferenze vengono salvate per utente e per gioco nel modello `GameSetting` (`GET` e `PUT /api/settings`) e ricaricate con `GET /api/me`. Il round usa la selezione e la lunghezza salvate; “Giochiamo ancora” riparte con la stessa configurazione. Se il salvataggio di una preferenza fallisce, la modifica resta in coda, lo stato del salvataggio passa in errore e **Riprova** la invia di nuovo insieme agli eventuali round e azzeramenti pendenti.
 
@@ -242,7 +248,7 @@ Gli stessi comandi girano in `.github/workflows/ci.yml` a ogni push su `main` e 
 
 ## Illustrazioni
 
-Tutte le immagini sono SVG locali in `public/illustrations`, con nomi inglesi leggibili in minuscolo e trattini tra le parole (`cat.svg`, `teddy-bear.svg`). L'app applica dimensioni, rotazioni e composizione tramite CSS; non usa emoji di sistema. Little Orologio e Little Logica non richiedono nuove illustrazioni: il quadrante e le forme geometriche sono SVG disegnati direttamente nei componenti.
+Tutte le immagini sono SVG locali in `public/illustrations`, con nomi inglesi leggibili in minuscolo e trattini tra le parole (`cat.svg`, `teddy-bear.svg`). L'app applica dimensioni, rotazioni e composizione tramite CSS; non usa emoji di sistema. Il quadrante dell'orologio, le forme di Logica (con frecce e pallini), le bilance, la cartina d'Italia (`src/features/geography/data/italy.ts`, da coordinate approssimate) e lo schema del fiume sono SVG disegnati direttamente nei componenti.
 
 Per aggiungere un'illustrazione:
 
@@ -305,8 +311,8 @@ Il piano gratuito ElevenLabs non permette usi commerciali; l'app non commerciale
 - **Italiano:** `src/features/italian/data/games.ts`. Ogni voce ha `pattern`, `answer`, tre alternative, `solution`, `spoken` e `note`; i giochi `letters` chiedono gruppi di lettere (come GN o MP), i giochi `words` chiedono parole intere (come l'apostrofo o l'acca). Ogni gioco deve mescolare parole in cui il suono serve e parole-tranello in cui non serve (per esempio `angolo` o `nido` dentro GN, `olio` dentro GLI, `un amico` dentro l'apostrofo), così il bambino non può indovinare dalla prima lettera. Nei giochi con il campo `targets` (GN, GLI, GLI o LI, SC) ogni round è composto per metà da parole con il suono e per metà da tranelli. Nel gioco `sillabe` (modalità `syllables`) il bambino tocca tra le lettere per mettere le stanghette: `answer` è la parola divisa con i trattini (`gat-to`) e `options` resta vuoto. Le parole sono bisillabe, trisillabe, quadrisillabe e polisillabe, con la scelta rapida per gruppo nel setup; le regole stanno in `SYLLABLE_RULES`.
 - **Math:** `src/features/math/data/games.ts`. Addizioni, sottrazioni, moltiplicazioni e divisioni sono generate dai limiti 10, 20 e 100; il gioco del doppio e della metà usa gli stessi limiti e genera solo coppie `a + a` e divisioni per 2. Ogni partita ha sei domande e quattro risposte vicine al risultato.
 - **Orologio:** `src/features/time/data/games.ts`. Le ore sono limitate a `in punto`, `e un quarto`, `e mezza` e `meno un quarto` (minuti 0, 15, 30, 45). `timePhrase` costruisce la frase italiana, `spokenTime` aggiunge “È l'” o “Sono le” per la voce del dispositivo. I giochi leggono il quadrante, scelgono l'orologio, riconoscono il quarto o ascoltano l'ora; le partite ruotano sui quattro minuti.
-- **Logica:** `src/features/logic/data/games.ts`. Le sfide sono sequenze, intruso, dimensioni e percorsi su griglia; le forme sono descritte da tipo, colore e dimensione e disegnate da `logic-shape.tsx`. Le sequenze usano regole ripetute (AB, ABC, AAB), colori che cambiano ogni due forme, forme che crescono o rimpiccioliscono e riquadri vuoti anche nel mezzo. L'intruso può differire per colore, dimensione o forma; le dimensioni chiedono anche il secondo più grande/piccolo; i percorsi chiedono sequenze di 2-3 frecce su una griglia 4x3. Il gioco misto alterna i quattro tipi.
-- **Geografia:** `src/features/geography/data/games.ts`. Quattro giochi a scelta: paesaggi, posizioni (sopra, sotto, dentro, destra, sinistra con le illustrazioni `ball-*`), punti cardinali (rosa dei venti disegnata da `CompassRose`) e bandiere del mondo. Ogni voce ha `prompt`, `answer`, un'immagine o `compass`, e `note`; se mancano le `options`, le tre alternative vengono pescate tra le risposte delle altre voci dello stesso gioco.
+- **Logica:** `src/features/logic/data/games.ts`. Sei tipi di sfida, tutti generati a ogni partita, più il gioco misto che li alterna: **sequenze** (forme AB/ABC/AAB/ABB, colori, due regole insieme, forme che crescono, frecce che girano, pallini e numeri che crescono o raddoppiano, con il "?" anche nel mezzo), **intruso** (categorie di figure come animali che volano, frutta e verdura, insetti e ragno; numeri pari e dispari; vocali; forme che differiscono per colore, grandezza o tipo), **quadrato magico** (griglie 3×3 con righe e colonne che seguono una regola), **chi sono?** (tre indizi, anche al negativo, che scartano una forma alla volta), **robot programmatore** (programmi di frecce su una griglia 5×4 con sassi: dove arriva, quale programma è giusto, quale freccia manca) e **bilance** (chi pesa di più o di meno; quante forme servono per pareggiare). Le forme sono descritte da tipo, colore e dimensione e disegnate da `logic-shape.tsx`; i vecchi indirizzi `sizes` e `directions` portano a bilance e robot.
+- **Geografia:** `src/features/geography/data/`. Cinque giochi: **bandiere del mondo** (63 paesi in `countries.ts`, divisi per continente nel setup; ogni domanda chiede a caso il paese dalla bandiera, la bandiera tra quattro, la capitale o il continente, e le alternative partono dalle bandiere che si somigliano, elencate in `similar`), **il giro del mondo** (animali, luoghi e record di continenti e oceani, con il modello a sei continenti), **viaggio in Italia** (città, mari, fiumi, laghi, isole, vulcani e montagne sulla cartina di `italy.ts`), **le parole del paesaggio** (penisola, arcipelago, golfo, valle, sorgente, affluente, foce…) e **leggere la mappa** (mappe a quadretti generate a ogni domanda, con gli otto punti cardinali e passeggiate da seguire). Le voci scritte hanno `prompt`, `answer`, una figura (`image`, `italy` o `river`) e `note`; se mancano le `options`, le alternative vengono pescate prima nello stesso gruppo. I vecchi indirizzi `orientamento` e `punti-cardinali` portano alla mappa.
 
 Dopo aver aggiunto parole inglesi, genera gli MP3 mancanti prima del deploy. I testi italiani non richiedono audio: vengono letti dal dispositivo.
 
@@ -324,6 +330,6 @@ Importa il repository su Vercel, seleziona il preset **Next.js** e Node.js 22.x 
 
 ## Crediti
 
-Illustrazioni [Twemoji](https://github.com/jdecked/twemoji), Twitter e altri contributori, licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Le illustrazioni originali di Little English e Little Italiano sono distribuite con la stessa licenza. Elenco completo, provenienza e mappatura dei nomi in [`public/illustrations/ATTRIBUTION.md`](public/illustrations/ATTRIBUTION.md).
+Illustrazioni [Twemoji](https://github.com/jdecked/twemoji), Twitter e altri contributori, licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Le illustrazioni originali di Little English, Little Italiano e Little Geografia sono distribuite con la stessa licenza. Elenco completo, provenienza e mappatura dei nomi in [`public/illustrations/ATTRIBUTION.md`](public/illustrations/ATTRIBUTION.md).
 
 Icone [Lucide](https://lucide.dev/), licenza ISC. Font Nunito e Plus Jakarta Sans, SIL Open Font License. Audio inglese generato con ElevenLabs, voce Alice.

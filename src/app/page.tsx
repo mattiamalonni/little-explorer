@@ -55,7 +55,7 @@ const worlds = [
     kicker: "LOGICA",
     title: "Detective delle forme",
     description:
-      "Sequenze, intrusi, dimensioni e percorsi: forme colorate per allenare lo sguardo e il pensiero, una piccola sfida alla volta.",
+      "Sequenze, griglie magiche, indovinelli con indizi, un robot da programmare e bilance da far pendere: sfide sempre nuove per allenare il pensiero.",
     games: `${logicGames.length} giochi`,
   },
   {
@@ -64,7 +64,7 @@ const worlds = [
     kicker: "GEOGRAFIA",
     title: "Il giro del mondo",
     description:
-      "Paesaggi da riconoscere, sopra e sotto, punti cardinali e bandiere del mondo: per orientarsi e scoprire paesi lontani.",
+      "Bandiere e capitali, continenti e oceani, la cartina d'Italia, le parole del paesaggio e una mappa da leggere con la bussola.",
     games: `${geographyGames.length} giochi`,
   },
 ] as const;

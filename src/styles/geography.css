@@ -1,31 +1,38 @@
 /* Little Geografia: riusa language.css e aggiunge colori, rosa dei venti e bandiere. */
-.subject-geography .art-paesaggi {
-  background-color: #e2eff5;
-}
-.subject-geography .art-orientamento {
-  background-color: #f4ead7;
-}
-.subject-geography .art-punti-cardinali {
-  background-color: #e9efd8;
-}
 .subject-geography .art-bandiere {
   background-color: #f6e4dd;
 }
-.subject-geography .card-paesaggi .category-label,
-.subject-geography .art-paesaggi .art-spark {
-  color: #4f7f9c;
+.subject-geography .art-giro-del-mondo {
+  background-color: #e2eff5;
 }
-.subject-geography .card-orientamento .category-label,
-.subject-geography .art-orientamento .art-spark {
-  color: #9b7a3f;
+.subject-geography .art-italia {
+  background-color: #e9efd8;
 }
-.subject-geography .card-punti-cardinali .category-label,
-.subject-geography .art-punti-cardinali .art-spark {
-  color: #5f7f3e;
+.subject-geography .art-paesaggi {
+  background-color: #f4ead7;
+}
+.subject-geography .art-mappa {
+  background-color: #ece6f4;
 }
 .subject-geography .card-bandiere .category-label,
 .subject-geography .art-bandiere .art-spark {
   color: #a24d3c;
+}
+.subject-geography .card-giro-del-mondo .category-label,
+.subject-geography .art-giro-del-mondo .art-spark {
+  color: #4f7f9c;
+}
+.subject-geography .card-italia .category-label,
+.subject-geography .art-italia .art-spark {
+  color: #5f7f3e;
+}
+.subject-geography .card-paesaggi .category-label,
+.subject-geography .art-paesaggi .art-spark {
+  color: #9b7a3f;
+}
+.subject-geography .card-mappa .category-label,
+.subject-geography .art-mappa .art-spark {
+  color: #6c5a91;
 }
 
 .subject-geography .art-compass {
@@ -53,8 +60,11 @@
   stroke: #fff;
   stroke-width: 2;
 }
-.subject-geography .compass-arm.is-highlight {
+.subject-geography .compass-arm.is-north {
   fill: var(--coral);
+}
+.subject-geography .compass-arm-minor {
+  fill: #e1e8dc;
 }
 .subject-geography .compass-center {
   fill: var(--ink);
@@ -64,10 +74,6 @@
   font:
     900 20px var(--font-nunito),
     sans-serif;
-}
-.subject-geography .compass-letter.is-highlight {
-  fill: #b5523b;
-  font-size: 24px;
 }
 
 /* Le bandiere Twemoji sono larghe: niente ritaglio quadrato. */
@@ -84,4 +90,186 @@
 .subject-geography .review-geography-art .small-word-art {
   width: 52px;
   height: 52px;
+}
+
+/* Cartina d'Italia. */
+.subject-geography .art-map {
+  display: grid;
+  place-items: center;
+}
+.subject-geography .italy-map,
+.subject-geography .river-diagram {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.subject-geography .italy-sea {
+  fill: #d7ecf6;
+}
+.subject-geography .italy-land {
+  fill: #b9dc9f;
+  stroke: #6f9f55;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.subject-geography .italy-land.is-highlight {
+  fill: #f0a27f;
+  stroke: #b5523b;
+}
+.subject-geography .italy-foreign {
+  fill: #e3e6e0;
+  stroke: #cdd2c9;
+  stroke-width: 1;
+}
+.subject-geography .italy-lake {
+  fill: #6aaed6;
+}
+.subject-geography .italy-lake.is-highlight {
+  fill: #e0573f;
+  stroke: #fff;
+  stroke-width: 1.2;
+}
+.subject-geography .italy-river-casing {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.subject-geography .italy-river {
+  fill: none;
+  stroke: #2f7fc1;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.subject-geography .italy-marker-ring {
+  fill: #e0573f33;
+  stroke: #e0573f;
+  stroke-width: 1.4;
+}
+.subject-geography .italy-marker-dot {
+  fill: #e0573f;
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+/* Il fiume, dalla sorgente alla foce. */
+.subject-geography .river-sky {
+  fill: #e3f1f8;
+}
+.subject-geography .river-mountain {
+  fill: #9aa8b1;
+}
+.subject-geography .river-snow {
+  fill: #fff;
+}
+.subject-geography .river-land {
+  fill: #b9dc9f;
+}
+.subject-geography .river-sea {
+  fill: #6aaed6;
+}
+.subject-geography .river-water {
+  fill: none;
+  stroke: #2f7fc1;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.subject-geography .river-tributary {
+  stroke-width: 3.4;
+}
+.subject-geography .river-spring {
+  fill: #2f7fc1;
+}
+.subject-geography .river-spot {
+  fill: #e0573f22;
+  stroke: #e0573f;
+  stroke-width: 3;
+  stroke-dasharray: 5 4;
+}
+.subject-geography .river-spot-label {
+  fill: #b5523b;
+  font:
+    900 16px var(--font-nunito),
+    sans-serif;
+}
+
+/* La mappa a quadretti. */
+.subject-geography .town-map {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 360px);
+}
+.subject-geography .town-map-grid {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 18px;
+  background: #e5efd9;
+  border: 2px solid #cfdcc0;
+}
+.subject-geography .town-map-cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #f6f9f1;
+  border: 1px dashed #d3dec7;
+}
+.subject-geography .town-map-cell img {
+  width: 72%;
+  height: 72%;
+}
+.subject-geography .town-map-cell.is-from {
+  background: #fff3d6;
+  border: 3px solid var(--coral);
+  box-shadow: 0 0 0 3px #e0573f26;
+}
+.subject-geography .town-map-compass {
+  position: absolute;
+  top: 12px;
+  right: -100px;
+}
+.subject-geography .town-map-start {
+  font-weight: 800;
+  color: #b5523b;
+  font-size: 15px;
+}
+.subject-geography .town-map.is-compact {
+  width: 56px;
+}
+.subject-geography .town-map.is-compact .town-map-grid {
+  gap: 1px;
+  padding: 2px;
+  border-radius: 6px;
+}
+.subject-geography .town-map.is-compact .town-map-cell {
+  border-radius: 2px;
+  border-width: 0;
+}
+.subject-geography .town-map.is-compact .town-map-cell.is-from {
+  border-width: 1px;
+  box-shadow: none;
+}
+@media (max-width: 640px) {
+  .subject-geography .town-map-compass {
+    position: static;
+    order: -1;
+  }
+}
+
+/* Risposte con le figure: bandiere da scegliere, luoghi della mappa. */
+.subject-geography .geography-image-answers .answer-option {
+  flex-direction: column;
+  gap: 6px;
+  height: auto;
+  min-height: 150px;
+}
+.subject-geography .geography-choice-art {
+  object-fit: contain;
 }

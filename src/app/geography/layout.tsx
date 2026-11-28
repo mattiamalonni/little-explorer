@@ -4,9 +4,9 @@ import "@/styles/geography.css";
 import { AppShell } from "@/features/geography/components/geography-app";
 
 export const metadata: Metadata = {
-  title: "Little Geografia | Paesaggi, punti cardinali e bandiere",
+  title: "Little Geografia | Bandiere, continenti, Italia e mappe",
   description:
-    "Paesaggi da riconoscere, sopra e sotto, punti cardinali e bandiere del mondo: piccoli giochi di geografia per bambini, con illustrazioni e spiegazioni semplici.",
+    "Bandiere e capitali, continenti e oceani, la cartina d'Italia, le parole del paesaggio e una mappa da leggere con i punti cardinali: giochi di geografia per bambini, con spiegazioni semplici.",
 };
 
 export default function GeographyLayout({ children }: LayoutProps<"/geography">) {

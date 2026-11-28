@@ -23,16 +23,17 @@ import {
   X,
 } from "lucide-react";
 import {
+  choiceLabel,
   createRound,
-  DIRECTION_LETTERS,
   games,
   scoreRound,
-  type Direction,
-  type Entry,
+  setupEntries,
   type Game,
   type GeographyGameId,
+  type Question,
   type Round,
 } from "@/features/geography/data/games";
+import { CompassRose, ItalyMap, RiverDiagram, TownMapView } from "@/features/geography/components/geography-maps";
 import { ProgressBanner } from "@/features/gamification/components/progress-banner";
 import { RoundRewards } from "@/features/gamification/components/round-rewards";
 import { GameSetup } from "@/features/gamification/components/game-setup";
@@ -86,10 +87,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       createRound(gameId, { entries: config?.selected, length: config?.roundLength }, previous ?? undefined),
     record: (current, selected) => {
       if (current.answers.length >= current.questions.length) return current;
-      const entry = current.questions[current.answers.length].entry;
+      const question = current.questions[current.answers.length];
       return {
         ...current,
-        answers: [...current.answers, { entry, selected, correct: selected === entry.answer }],
+        answers: [...current.answers, { question, selected, correct: selected === question.answer }],
       };
     },
   });
@@ -153,50 +154,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-const COMPASS_POINTS: { direction: Direction; x: number; y: number; arm: string }[] = [
-  { direction: "nord", x: 100, y: 22, arm: "100,30 112,100 88,100" },
-  { direction: "est", x: 178, y: 106, arm: "170,100 100,112 100,88" },
-  { direction: "sud", x: 100, y: 190, arm: "100,170 88,100 112,100" },
-  { direction: "ovest", x: 22, y: 106, arm: "30,100 100,88 100,112" },
-];
-
-/** Rosa dei venti: il punto `highlight` è colorato e la sua lettera è sostituita da "?". */
-export function CompassRose({ highlight, size = 190 }: { highlight?: Direction; size?: number }) {
-  return (
-    <svg
-      className="compass-rose"
-      viewBox="0 0 200 200"
-      width={size}
-      height={size}
-      role="img"
-      aria-label={highlight ? "Rosa dei venti con un punto cardinale colorato" : "Rosa dei venti"}
-    >
-      <circle cx="100" cy="100" r="78" className="compass-ring" />
-      <circle cx="100" cy="100" r="58" className="compass-ring-inner" />
-      {COMPASS_POINTS.map((point) => (
-        <polygon
-          key={point.direction}
-          points={point.arm}
-          className={point.direction === highlight ? "compass-arm is-highlight" : "compass-arm"}
-        />
-      ))}
-      <circle cx="100" cy="100" r="7" className="compass-center" />
-      {COMPASS_POINTS.map((point) => (
-        <text
-          key={point.direction}
-          x={point.x}
-          y={point.y}
-          textAnchor="middle"
-          dominantBaseline="middle"
-          className={point.direction === highlight ? "compass-letter is-highlight" : "compass-letter"}
-        >
-          {point.direction === highlight ? "?" : DIRECTION_LETTERS[point.direction]}
-        </text>
-      ))}
-    </svg>
-  );
-}
-
 function GameArt({ id }: { id: GeographyGameId }) {
   return (
     <div className={`game-art art-${id}`} aria-hidden="true">
@@ -204,36 +161,44 @@ function GameArt({ id }: { id: GeographyGameId }) {
         <Sparkles />
       </span>
       <span className="art-spark spark-two">+</span>
+      {id === "bandiere" && (
+        <>
+          <Illustration asset="brazil" className="art-main" />
+          <Illustration asset="japan" className="art-side" />
+          <span className="art-bubble">Ciao!</span>
+          <span className="art-sticker">rosso, bianco e...?</span>
+        </>
+      )}
+      {id === "giro-del-mondo" && (
+        <>
+          <Illustration asset="globe-europe-africa" className="art-main" />
+          <Illustration asset="kangaroo" className="art-side" />
+          <span className="art-sticker">sei continenti</span>
+        </>
+      )}
+      {id === "italia" && (
+        <>
+          <span className="art-main art-map">
+            <ItalyMap scene={{ marker: [12.5, 41.9] }} size={112} />
+          </span>
+          <Illustration asset="volcano" className="art-side" />
+          <span className="art-sticker">lo stivale</span>
+        </>
+      )}
       {id === "paesaggi" && (
         <>
-          <Illustration asset="mountain" className="art-main" />
-          <Illustration asset="beach" className="art-side" />
-          <span className="art-sticker">mare e montagna</span>
+          <Illustration asset="archipelago" className="art-main" />
+          <Illustration asset="valley" className="art-side" />
+          <span className="art-sticker">terra e acqua</span>
         </>
       )}
-      {id === "orientamento" && (
-        <>
-          <Illustration asset="ball-in-box" className="art-main" />
-          <Illustration asset="point-right" className="art-side" />
-          <span className="art-bubble">Dentro!</span>
-          <span className="art-sticker">dentro o fuori?</span>
-        </>
-      )}
-      {id === "punti-cardinali" && (
+      {id === "mappa" && (
         <>
           <span className="art-main art-compass">
             <CompassRose size={120} />
           </span>
-          <Illustration asset="compass" className="art-side" />
+          <Illustration asset="castle" className="art-side" />
           <span className="art-sticker">nord, sud, est, ovest</span>
-        </>
-      )}
-      {id === "bandiere" && (
-        <>
-          <Illustration asset="italy" className="art-main" />
-          <Illustration asset="japan" className="art-side" />
-          <span className="art-bubble">Ciao!</span>
-          <span className="art-sticker">bandiere del mondo</span>
         </>
       )}
     </div>
@@ -266,7 +231,7 @@ export function Dashboard() {
               <Globe2 />
             </span>
           </h1>
-          <p>Paesaggi, punti cardinali e bandiere: il mondo è grande, scopriamolo insieme.</p>
+          <p>Bandiere, continenti, la cartina d&apos;Italia e la bussola: il mondo è grande, scopriamolo insieme.</p>
         </div>
         <div className="welcome-art" aria-hidden="true">
           <span className="welcome-bubble">Dove andiamo?</span>
@@ -325,7 +290,7 @@ export function Dashboard() {
         </div>
         <div className="surprise-copy">
           <h2 id="surprise-title">Oggi mi lascio sorprendere!</h2>
-          <p>Un paesaggio, una bandiera o la bussola? Scegliamo noi.</p>
+          <p>Una bandiera, la cartina o la bussola? Scegliamo noi.</p>
         </div>
         <button className="button button-dark" onClick={surprise}>
           Scegli per me <ArrowRight size={17} />
@@ -356,12 +321,20 @@ function AudioButton({ text, compact = false }: { text: string; compact?: boolea
   );
 }
 
-function EntryVisual({ entry, small = false }: { entry: Entry; small?: boolean }) {
-  if (entry.compass) return <CompassRose highlight={entry.compass} size={small ? 56 : 190} />;
-  if (entry.image) {
-    return <Illustration asset={entry.image} className={small ? "small-word-art" : "question-image geography-image"} />;
-  }
-  return null;
+function QuestionVisual({ question, small = false }: { question: Question; small?: boolean }) {
+  const visual = question.visual;
+  if (!visual) return null;
+  if (visual.kind === "italy") return <ItalyMap scene={visual.scene} size={small ? 52 : 280} />;
+  if (visual.kind === "river") return <RiverDiagram part={visual.part} size={small ? 64 : 300} />;
+  if (visual.kind === "map") return <TownMapView map={visual.map} from={visual.from} compact={small} />;
+  return <Illustration asset={visual.image} className={small ? "small-word-art" : "question-image geography-image"} />;
+}
+
+/** Nel riepilogo, per le domande senza figura (per esempio "qual è la bandiera?"), mostriamo la risposta giusta. */
+function ReviewVisual({ question }: { question: Question }) {
+  if (question.visual) return <QuestionVisual question={question} small />;
+  const image = question.options.find((option) => option.id === question.answer)?.image;
+  return image ? <Illustration asset={image} className="small-word-art" /> : null;
 }
 
 export function PlayGame({ game }: { game: Game }) {
@@ -384,13 +357,7 @@ export function PlayGame({ game }: { game: Game }) {
   }, [selected]);
 
   if (!activeRound) {
-    const setupItems = game.entries.map((entry) => ({
-      id: entry.id,
-      label: entry.answer,
-      hint: entry.prompt,
-      image: entry.image,
-      text: entry.compass ? DIRECTION_LETTERS[entry.compass] : undefined,
-    }));
+    const setupItems = setupEntries(game.id);
     return (
       <main id="main" className="game-page page-width">
         <Link className="back-link" href="/geography">
@@ -406,6 +373,8 @@ export function PlayGame({ game }: { game: Game }) {
             world="geography"
             gameId={game.id}
             items={setupItems}
+            sections={game.sections}
+            sectionOpenLabel="Scegli una per una"
             onStart={({ selected: chosen, roundLength }) => {
               setSelected(null);
               start(game.id, { selected: chosen, roundLength });
@@ -417,9 +386,9 @@ export function PlayGame({ game }: { game: Game }) {
   }
 
   const question = activeRound.questions[questionIndex];
-  const entry = question.entry;
   const total = activeRound.questions.length;
-  const correct = selected === entry.answer;
+  const correct = selected === question.answer;
+  const solution = choiceLabel(question, question.answer);
 
   function nextQuestion() {
     if (!selected || nextLock.current) return;
@@ -444,31 +413,39 @@ export function PlayGame({ game }: { game: Game }) {
       <div className="question-heading">
         <span className="eyebrow">{game.label}</span>
         <h1 ref={titleRef} tabIndex={-1}>
-          {entry.prompt}
+          {question.prompt}
         </h1>
       </div>
       <div className="question-stage letter-stage">
-        <div className="question-visual choices-visual geography-visual">
-          <EntryVisual entry={entry} />
-          {entry.hint && <span className="pattern-hint">{entry.hint}</span>}
+        <div className={`question-visual choices-visual geography-visual visual-${question.visual?.kind ?? "none"}`}>
+          <QuestionVisual question={question} />
+          {question.hint && <span className="pattern-hint">{question.hint}</span>}
         </div>
-        <AudioButton text={entry.prompt} />
+        <AudioButton text={question.prompt} />
       </div>
-      <div className="answer-grid text-answers choices-answers" role="group" aria-label={entry.prompt}>
+      <div
+        className={`answer-grid choices-answers ${question.imageChoices ? "visual-answers geography-image-answers" : "text-answers"}`}
+        role="group"
+        aria-label={question.prompt}
+      >
         {question.options.map((option, index) => {
-          const isSelected = selected === option;
-          const isCorrect = option === entry.answer;
+          const isSelected = selected === option.id;
+          const isCorrect = option.id === question.answer;
           const feedbackClass = selected ? (isCorrect ? "answer-correct" : isSelected ? "answer-wrong" : "answer-muted") : "";
+          // Le bandiere da scegliere non hanno il nome scritto sotto: sarebbe la risposta.
+          const showLabel = !option.image || question.visual?.kind === "map";
           return (
             <button
-              key={`${entry.id}-${option}`}
+              key={`${question.id}-${option.id}`}
               className={`answer-option ${feedbackClass}`}
               disabled={!!selected}
               aria-pressed={isSelected}
-              onClick={() => setSelected(option)}
+              aria-label={option.label}
+              onClick={() => setSelected(option.id)}
             >
               <span className="option-number">{index + 1}</span>
-              <span className={option.length > 12 ? "long-answer" : undefined}>{option}</span>
+              {option.image && <Illustration asset={option.image} className="word-art geography-choice-art" />}
+              {showLabel && <span className={option.label.length > 12 ? "long-answer" : undefined}>{option.label}</span>}
               {selected && (isCorrect || isSelected) && (
                 <span className="answer-indicator">{isCorrect ? <Check size={21} /> : <X size={21} />}</span>
               )}
@@ -482,9 +459,9 @@ export function PlayGame({ game }: { game: Game }) {
             <div role="status">
               <strong>{correct ? "Sì! Proprio così!" : "Quasi! Guarda bene."}</strong>
               <span className="feedback-line">
-                <b className="feedback-solution">{entry.answer}</b>
-                <span className="feedback-note">{entry.note}</span>
-                <AudioButton text={entry.note} compact />
+                <b className="feedback-solution">{solution}</b>
+                <span className="feedback-note">{question.note}</span>
+                <AudioButton text={question.note} compact />
               </span>
             </div>
             <button ref={nextRef} className="button button-primary" onClick={nextQuestion}>
@@ -594,14 +571,14 @@ export function Results({ game }: { game: Game }) {
               <Check size={21} /> Nessuna risposta da ripassare. Ottimo lavoro!
             </p>
           ) : (
-            visibleAnswers.map(({ entry, selected, correct }) => (
-              <div className="review-row" key={entry.id}>
+            visibleAnswers.map(({ question, selected, correct }) => (
+              <div className="review-row" key={question.id}>
                 <span className="review-geography-art">
-                  <EntryVisual entry={entry} small />
+                  <ReviewVisual question={question} />
                 </span>
                 <div className="review-word">
-                  <strong>{entry.answer}</strong>
-                  <span>{entry.note}</span>
+                  <strong>{choiceLabel(question, question.answer)}</strong>
+                  <span>{question.note}</span>
                 </div>
                 <div className={`review-answer ${correct ? "is-correct" : "is-wrong"}`}>
                   {correct ? (
@@ -612,14 +589,14 @@ export function Results({ game }: { game: Game }) {
                   ) : (
                     <>
                       <span>
-                        La tua risposta: <s className="review-selected">{selected}</s>
+                        La tua risposta: <s className="review-selected">{choiceLabel(question, selected)}</s>
                       </span>
                       <ChevronRight size={15} />
-                      <strong>{entry.answer}</strong>
+                      <strong>{choiceLabel(question, question.answer)}</strong>
                     </>
                   )}
                 </div>
-                <AudioButton text={entry.note} compact />
+                <AudioButton text={question.note} compact />
               </div>
             ))
           )}
