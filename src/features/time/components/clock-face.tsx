@@ -9,11 +9,17 @@ type ClockFaceProps = {
 
 const HOURS = Array.from({ length: 12 }, (_, index) => index + 1);
 
+// Server e browser possono dare risultati diversi all'ultima cifra di sin/cos:
+// arrotondare evita attributi SVG diversi e quindi errori di hydration.
+function round(value: number): number {
+  return Math.round(value * 1000) / 1000;
+}
+
 function pointAt(angle: number, radius: number): { x: number; y: number } {
   const radians = (angle * Math.PI) / 180;
   return {
-    x: 50 + radius * Math.sin(radians),
-    y: 50 - radius * Math.cos(radians),
+    x: round(50 + radius * Math.sin(radians)),
+    y: round(50 - radius * Math.cos(radians)),
   };
 }
 
