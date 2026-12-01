@@ -1044,6 +1044,71 @@
   border-color: #6e9c59;
   background: #6e9c59;
 }
+.game-setup-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.game-setup-stepper-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ded7c7;
+  border-radius: 999px;
+  background: #fffdf8;
+  color: #4c6b3c;
+  cursor: pointer;
+}
+.game-setup-stepper-button:hover:not(:disabled) {
+  border-color: #9bb97f;
+  background: #eef5e3;
+}
+.game-setup-stepper-button:disabled {
+  color: #c9c1b1;
+  cursor: default;
+}
+.game-setup-stepper-value {
+  display: grid;
+  justify-items: center;
+  min-width: 72px;
+  line-height: 1;
+}
+.game-setup-stepper-value strong {
+  color: var(--ink);
+  font: 900 30px var(--font-nunito);
+  font-variant-numeric: tabular-nums;
+}
+.game-setup-stepper-value span {
+  margin-top: 3px;
+  color: var(--muted);
+  font: 700 11px var(--font-nunito);
+}
+.game-setup-stepper-shortcuts {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.game-setup-stepper-shortcuts button {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid #ded7c7;
+  border-radius: 999px;
+  background: #fffdf8;
+  color: #6c6250;
+  font: 800 12px var(--font-nunito);
+  cursor: pointer;
+}
+.game-setup-stepper-shortcuts button[aria-pressed="true"] {
+  border-color: #9bb97f;
+  background: #eef5e3;
+  color: #4c6b3c;
+}
+.game-setup-stepper-shortcuts button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .game-setup-choices {
   display: flex;
   flex-wrap: wrap;

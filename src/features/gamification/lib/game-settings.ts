@@ -10,7 +10,8 @@ export type GameSetting = {
 
 export type GameSettings = Record<string, GameSetting>;
 
-export const ROUND_LENGTH_OPTIONS = [4, 6, 8, 10] as const;
+/** Il numero massimo di domande di una partita. */
+export const MAX_ROUND_LENGTH = 20;
 export const DEFAULT_ROUND_LENGTH = 6;
 /** Nel DB `[]` storicamente significa "non impostato": serve un segnaposto per "Nessuno". */
 export const EXPLICIT_NONE_SELECTION = "__none__";
@@ -61,7 +62,7 @@ function normalizeSelected(value: unknown): string[] | null {
 
 function normalizeRoundLength(value: unknown): number {
   if (typeof value !== "number" || !Number.isFinite(value)) return DEFAULT_ROUND_LENGTH;
-  return Math.min(20, Math.max(1, Math.floor(value)));
+  return Math.min(MAX_ROUND_LENGTH, Math.max(1, Math.floor(value)));
 }
 
 function normalizeLimit(value: unknown): number | null {

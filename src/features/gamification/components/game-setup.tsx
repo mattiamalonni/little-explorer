@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import { ArrowRight, Check, ChevronDown, ListChecks, Minus } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, ListChecks, Minus, Plus } from "lucide-react";
 import { useGamification } from "@/features/gamification/components/gamification-context";
-import { ROUND_LENGTH_OPTIONS, settingFor, type GameSetting } from "@/features/gamification/lib/game-settings";
+import { MAX_ROUND_LENGTH, settingFor, type GameSetting } from "@/features/gamification/lib/game-settings";
 import type { World } from "@/features/gamification/lib/progress";
 
 export type SetupItem = {
@@ -80,6 +80,8 @@ type Props = {
   minItems?: number;
   /** Le voci possono ripetersi nella partita (per esempio i tipi di sfida): non limitano le domande. */
   repeatItems?: boolean;
+  /** Il numero massimo di domande del gioco (di solito 20). */
+  maxRoundLength?: number;
   intro?: string;
   startLabel?: string;
   onStart: (config: SetupConfig) => void;
@@ -90,6 +92,11 @@ const MIN_ITEMS = 4;
 function clampRoundLength(length: number, available: number): number {
   if (available < MIN_ITEMS) return Math.max(MIN_ITEMS, length);
   return Math.min(Math.max(length, MIN_ITEMS), available);
+}
+
+/** Il numero di domande arriva al massimo a quante voci sono scelte (se non si ripetono). */
+function roundLimit(itemCount: number, hasItems: boolean, repeatItems: boolean, max: number): number {
+  return hasItems && !repeatItems ? Math.min(itemCount, max) : max;
 }
 
 type Filters = Readonly<Record<string, readonly string[]>>;
@@ -145,6 +152,7 @@ export function GameSetup({
   choice,
   minItems = MIN_ITEMS,
   repeatItems = false,
+  maxRoundLength = MAX_ROUND_LENGTH,
   intro,
   startLabel = "Cominciamo",
   onStart,
@@ -162,7 +170,7 @@ export function GameSetup({
     return stored.selected.length > 0 && restored.length === 0 ? allIds : restored;
   });
   const [roundLength, setRoundLength] = useState(() =>
-    clampRoundLength(stored.roundLength, allIds.length > 0 && !repeatItems ? allIds.length : 20),
+    clampRoundLength(stored.roundLength, roundLimit(allIds.length, allIds.length > 0, repeatItems, maxRoundLength)),
   );
   const [limit, setLimit] = useState<number | null>(() => {
     if (!choice) return null;
@@ -172,13 +180,11 @@ export function GameSetup({
   const [open, setOpen] = useState<string[]>([]);
   const [filters, setFilters] = useState<Filters>(() => filtersFromSelection(facets, items, selected));
 
-  const available = allIds.length > 0 && !repeatItems ? selected.length : 20;
+  const available = roundLimit(selected.length, allIds.length > 0, repeatItems, maxRoundLength);
   const effectiveRoundLength = clampRoundLength(roundLength, available);
-  const lengthOptions = useMemo(() => {
-    const values = new Set<number>(ROUND_LENGTH_OPTIONS);
-    if (available >= MIN_ITEMS && available <= 10) values.add(available);
-    return [...values].filter((value) => value >= MIN_ITEMS && value <= available).sort((a, b) => a - b);
-  }, [available]);
+  const maxLength = Math.max(MIN_ITEMS, available);
+  // Il massimo dipende dalle voci scelte, non dal gioco: lo diciamo sotto il contatore.
+  const limitedBySelection = allIds.length > 0 && !repeatItems && selected.length < maxRoundLength;
   const enoughItems = allIds.length === 0 || selected.length >= minItems;
 
   function persist(nextSelected: readonly string[], nextLength: number, nextLimit: number | null) {
@@ -186,7 +192,10 @@ export function GameSetup({
   }
 
   function changeSelected(nextSelected: string[]) {
-    const nextLength = clampRoundLength(roundLength, allIds.length > 0 && !repeatItems ? nextSelected.length : 20);
+    const nextLength = clampRoundLength(
+      roundLength,
+      roundLimit(nextSelected.length, allIds.length > 0, repeatItems, maxRoundLength),
+    );
     setSelected(nextSelected);
     setRoundLength(nextLength);
     persist(nextSelected, nextLength, limit);
@@ -427,14 +436,53 @@ export function GameSetup({
 
       <fieldset className="game-setup-fieldset">
         <legend>Quante domande?</legend>
-        <div className="game-setup-choices">
-          {lengthOptions.map((value) => (
-            <button key={value} type="button" aria-pressed={effectiveRoundLength === value} onClick={() => changeLength(value)}>
-              {value}
+        <div className="game-setup-stepper">
+          <button
+            type="button"
+            className="game-setup-stepper-button"
+            aria-label="Una domanda in meno"
+            disabled={effectiveRoundLength <= MIN_ITEMS}
+            onClick={() => changeLength(effectiveRoundLength - 1)}
+          >
+            <Minus size={18} aria-hidden="true" />
+          </button>
+          <output className="game-setup-stepper-value" aria-live="polite">
+            <strong>{effectiveRoundLength}</strong>
+            <span>domande</span>
+          </output>
+          <button
+            type="button"
+            className="game-setup-stepper-button"
+            aria-label="Una domanda in più"
+            disabled={effectiveRoundLength >= maxLength}
+            onClick={() => changeLength(effectiveRoundLength + 1)}
+          >
+            <Plus size={18} aria-hidden="true" />
+          </button>
+          <div className="game-setup-stepper-shortcuts">
+            <button
+              type="button"
+              aria-pressed={effectiveRoundLength === MIN_ITEMS}
+              disabled={maxLength <= MIN_ITEMS}
+              onClick={() => changeLength(MIN_ITEMS)}
+            >
+              Min {MIN_ITEMS}
             </button>
-          ))}
+            <button
+              type="button"
+              aria-pressed={effectiveRoundLength === maxLength}
+              disabled={maxLength <= MIN_ITEMS}
+              onClick={() => changeLength(maxLength)}
+            >
+              Max {maxLength}
+            </button>
+          </div>
         </div>
-        <p className="game-setup-note">Un passo alla volta, al tuo ritmo.</p>
+        <p className="game-setup-note">
+          {limitedBySelection
+            ? `Al massimo ${maxLength}: una domanda per ogni voce scelta.`
+            : "Un passo alla volta, al tuo ritmo."}
+        </p>
       </fieldset>
 
       <button type="button" className="button button-primary game-setup-start" onClick={start} disabled={!enoughItems}>

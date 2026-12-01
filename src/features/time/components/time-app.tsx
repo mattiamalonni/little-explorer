@@ -467,6 +467,7 @@ export function PlayGame({ game }: { game: Game }) {
               world="time"
               gameId={game.id}
               items={setupItems}
+              maxRoundLength={10}
               intro="Ogni ora si può leggere in punto, e un quarto, e mezza o meno un quarto."
               choice={
                 hasTimeLevels(game.id)
