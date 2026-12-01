@@ -1,3 +1,4 @@
+import type { ReviewInfo } from "@/features/gamification/lib/review";
 export type LogicGameId = "patterns" | "odd-one-out" | "matrices" | "riddles" | "robot" | "scales" | "mixed";
 export type LogicKind = Exclude<LogicGameId, "mixed">;
 
@@ -79,6 +80,8 @@ export type Round = {
   questions: Question[];
   answers: Answer[];
   roundLength: number;
+  /** Presente solo nei round di ripasso degli errori. */
+  review?: ReviewInfo;
 };
 
 export type RoundConfig = { roundLength?: number };

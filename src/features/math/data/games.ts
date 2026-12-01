@@ -1,3 +1,4 @@
+import type { ReviewInfo } from "@/features/gamification/lib/review";
 export type Operation = "addition" | "subtraction" | "multiplication" | "division";
 export type GameId = Operation | "mixed" | "all" | "doubles-halves";
 export type Limit = 10 | 20 | 100;
@@ -79,6 +80,8 @@ export type Round = {
   limit: Limit;
   questions: Question[];
   answers: Answer[];
+  /** Presente solo nei round di ripasso degli errori. */
+  review?: ReviewInfo;
 };
 
 const operationsByGame: Record<GameId, readonly Operation[]> = {

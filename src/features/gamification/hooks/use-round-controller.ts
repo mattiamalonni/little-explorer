@@ -27,5 +27,10 @@ export function useRoundController<TRound, TStartArgs extends unknown[], TAnswer
     setRound((current) => (current ? recordRef.current(current, ...args) : current));
   }, []);
 
-  return { round, start, answer };
+  /** Sostituisce il round corrente con uno derivato (per esempio il ripasso degli errori). */
+  const replace = useCallback((derive: (current: TRound) => TRound | null) => {
+    setRound((current) => (current ? (derive(current) ?? current) : current));
+  }, []);
+
+  return { round, start, answer, replace };
 }

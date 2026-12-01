@@ -1,3 +1,4 @@
+import type { ReviewInfo } from "@/features/gamification/lib/review";
 export type TimeGameId = "read" | "set" | "quarters" | "listen" | "mixed";
 export type Minute = 0 | 15 | 30 | 45;
 
@@ -146,6 +147,8 @@ export type Round = {
   answers: Answer[];
   selection: string[];
   roundLength: number;
+  /** Presente solo nei round di ripasso degli errori. */
+  review?: ReviewInfo;
 };
 
 export type RoundConfig = {

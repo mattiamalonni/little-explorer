@@ -45,6 +45,8 @@ import { GameSetup } from "@/features/gamification/components/game-setup";
 import { useRoundReward } from "@/features/gamification/components/use-round-reward";
 import { ProgressTrack } from "@/features/gamification/components/progress-track";
 import { useRoundController } from "@/features/gamification/hooks/use-round-controller";
+import { ReviewButton, ReviewGarden, ReviewTag, reviewCopy } from "@/features/gamification/components/review";
+import { canReview, createReviewRound } from "@/features/gamification/lib/review";
 import { speakItalian, stopSpeech } from "@/features/gamification/lib/speech";
 import { useSound } from "@/features/gamification/components/sound-context";
 
@@ -66,6 +68,7 @@ type PlayContext = {
   round: Round | null;
   start: (gameId: TimeGameId, config?: RoundConfig) => void;
   answer: (selected: string) => void;
+  review: () => void;
   speak: (text: string) => void;
   sound: boolean;
 };
@@ -83,6 +86,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     round,
     start: startRound,
     answer: recordAnswer,
+    replace,
   } = useRoundController<Round, [TimeGameId, RoundConfig?], [string]>({
     create: (previous, gameId, config) => createRound(gameId, config ?? {}, previous ?? undefined),
     record: (current, selected) => {
@@ -94,6 +98,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       };
     },
   });
+  function review() {
+    replace((current) => createReviewRound(current, (answer) => !answer.correct));
+  }
+
   const { sound } = useSound();
   const [audioError, setAudioError] = useState("");
   const pathname = usePathname();
@@ -126,7 +134,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <PlayContext.Provider value={{ round, start, answer, speak, sound }}>
+    <PlayContext.Provider value={{ round, start, answer, review, speak, sound }}>
       {audioError && (
         <div className="audio-notice" role="status">
           {audioError}
@@ -306,6 +314,7 @@ function QuestionCard({ round, game }: { round: Round; game: Game }) {
         </Link>
         <span className="toolbar-title">
           {game.subtitle} <span>&middot; {round.questions.length} domande</span>
+          <ReviewTag review={round.review} />
         </span>
         <span className="round-counter">
           {index + 1} <span>/ {total}</span>
@@ -467,7 +476,7 @@ export function PlayGame({ game }: { game: Game }) {
 }
 
 export function Results({ game }: { game: Game }) {
-  const { round, start } = usePlay();
+  const { round, start, review: startReview } = usePlay();
   const router = useRouter();
   const [filter, setFilter] = useState<"all" | "review">("all");
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -482,7 +491,7 @@ export function Results({ game }: { game: Game }) {
     gameId: game.id,
     correct: score,
     total: round?.questions.length ?? 6,
-    enabled: completed,
+    enabled: completed && !round?.review,
   });
 
   if (!round || !completed) {
@@ -505,6 +514,8 @@ export function Results({ game }: { game: Game }) {
   const review = round.answers.filter((answer) => !answer.correct);
   const visible = filter === "review" ? review : round.answers;
   const total = round.questions.length;
+  const copy = round.review ? reviewCopy(score, total, round.review.pass) : null;
+  const reviewable = canReview(round, review.length);
   return (
     <main id="main" className="results-page page-width">
       <Link className="back-link" href="/time">
@@ -516,18 +527,22 @@ export function Results({ game }: { game: Game }) {
           <Trophy size={80} strokeWidth={1.5} />
           <Sparkles size={25} />
         </div>
-        <span className="eyebrow">AVVENTURA COMPLETATA</span>
+        <span className="eyebrow">{copy ? copy.eyebrow : "AVVENTURA COMPLETATA"}</span>
         <h1 ref={headingRef} tabIndex={-1}>
-          {score === total
-            ? "Evviva! Tutte giuste!"
-            : score >= Math.ceil(total / 2)
-              ? "Ben fatto, esploratore!"
-              : "Ogni orologio è una nuova scoperta!"}
+          {copy
+            ? copy.title
+            : score === total
+              ? "Evviva! Tutte giuste!"
+              : score >= Math.ceil(total / 2)
+                ? "Ben fatto, esploratore!"
+                : "Ogni orologio è una nuova scoperta!"}
         </h1>
         <p>
-          {score === total
-            ? `${total} ${total === 1 ? "orologio letto" : "orologi letti"}, ${total} piccole conquiste.`
-            : "Anche dagli errori impariamo a guardare meglio le lancette."}
+          {copy
+            ? copy.text
+            : score === total
+              ? `${total} ${total === 1 ? "orologio letto" : "orologi letti"}, ${total} piccole conquiste.`
+              : "Anche dagli errori impariamo a guardare meglio le lancette."}
         </p>
         <div className="score-line">
           <span>
@@ -540,7 +555,7 @@ export function Results({ game }: { game: Game }) {
           </span>
         </div>
       </section>
-      <RoundRewards reward={reward} />
+      {round.review ? <ReviewGarden score={score} total={total} /> : <RoundRewards reward={reward} />}
       <section className="review-section" aria-labelledby="review-title">
         <div className="review-heading">
           <h2 id="review-title">Le tue ore</h2>
@@ -593,8 +608,18 @@ export function Results({ game }: { game: Game }) {
         </div>
       </section>
       <div className="result-actions">
+        {reviewable && (
+          <ReviewButton
+            count={review.length}
+            again={Boolean(round.review)}
+            onClick={() => {
+              startReview();
+              router.push(`/time/play/${game.id}`);
+            }}
+          />
+        )}
         <button
-          className="button button-primary"
+          className={`button ${reviewable ? "button-secondary" : "button-primary"}`}
           onClick={() => {
             start(game.id, { selected: round.selection, roundLength: round.roundLength });
             router.push(`/time/play/${game.id}`);

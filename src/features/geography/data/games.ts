@@ -1,3 +1,4 @@
+import type { ReviewInfo } from "@/features/gamification/lib/review";
 import type { ItalyMapScene, LonLat } from "./italy.ts";
 import { countries, CONTINENTS, type Continent, type Country } from "./countries.ts";
 
@@ -801,6 +802,8 @@ export type Round = {
   roundLength: number;
   questions: Question[];
   answers: Answer[];
+  /** Presente solo nei round di ripasso degli errori. */
+  review?: ReviewInfo;
 };
 
 export type RoundOptions = {

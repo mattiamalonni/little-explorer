@@ -1,3 +1,4 @@
+import type { ReviewInfo } from "@/features/gamification/lib/review";
 export type GameId =
   | "words"
   | "colors"
@@ -1053,6 +1054,8 @@ export type Round = {
   roundLength: number;
   questions: Question[];
   answers: Answer[];
+  /** Presente solo nei round di ripasso degli errori. */
+  review?: ReviewInfo;
 };
 
 export function shuffle<Value>(values: readonly Value[], random = Math.random): Value[] {

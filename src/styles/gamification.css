@@ -1170,3 +1170,84 @@
     gap: 4px;
   }
 }
+
+/* Modalità ripasso */
+.review-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #e5f2e4;
+  color: #3f7754;
+  font-size: 12px;
+  font-weight: 800;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.review-garden {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  margin-top: 26px;
+  padding: 16px 20px;
+  border: 1px solid #cfe3c9;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #eef7ea, #f6f8ee);
+  text-align: left;
+  animation: gami-rise 0.3s ease-out both;
+}
+.review-garden-plants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.review-garden-plants li {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #fff;
+}
+.review-garden-plants li.is-fixed {
+  color: #c2577a;
+  animation: review-bloom 0.45s ease-out both;
+}
+.review-garden-plants li.is-growing {
+  color: #5c9a68;
+}
+.review-garden p {
+  flex: 1;
+  min-width: 200px;
+  color: #56684f;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.review-garden + .review-section {
+  margin-top: 30px;
+}
+.result-actions {
+  flex-wrap: wrap;
+}
+@keyframes review-bloom {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .review-garden,
+  .review-garden-plants li.is-fixed {
+    animation: none;
+  }
+}
