@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Sprout, Volume2, VolumeX } from "lucide-react";
 import { ProgressPill } from "@/features/gamification/components/progress-pill";
 import { useSound } from "@/features/gamification/components/sound-context";
+import { OfflineBadge } from "@/features/pwa/offline-badge";
 
 const worlds = [
   { href: "/english", label: "English" },
@@ -63,6 +64,7 @@ export function SiteHeader() {
                 </Link>
               ))}
             </nav>
+            <OfflineBadge />
             <ProgressPill />
             {showSound && (
               <button

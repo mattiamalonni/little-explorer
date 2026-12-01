@@ -10,7 +10,8 @@ export type SessionUser = {
 };
 
 export type AppStatus = "loading" | "auth" | "ready" | "error";
-export type SyncState = "idle" | "saving" | "saved" | "error";
+/** "offline": partite salvate sul dispositivo, partono da sole quando torna la connessione. */
+export type SyncState = "idle" | "saving" | "saved" | "error" | "offline";
 
 export type SessionPayload = {
   user: SessionUser;

@@ -96,6 +96,7 @@ function usePlay() {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { round, start, answer, replace } = useRoundController<Round, [LogicGameId, RoundConfig?], [string]>({
+    storageKey: "logic",
     create: (previous, gameId, config) => createRound(gameId, config ?? {}, previous ?? undefined),
     record: (current, selected) => {
       if (current.answers.length >= current.questions.length) return current;

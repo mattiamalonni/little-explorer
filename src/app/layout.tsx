@@ -10,6 +10,7 @@ import { SoundProvider } from "@/features/gamification/components/sound-context"
 import { gameSettingsFromRecords } from "@/features/gamification/lib/db-settings";
 import { progressFromRecord } from "@/features/gamification/lib/db-progress";
 import { dayKey } from "@/features/gamification/lib/progress";
+import { PwaSetup } from "@/features/pwa/pwa-setup";
 import "./globals.css";
 import "@/styles/gamification.css";
 import "@/styles/auth.css";
@@ -31,12 +32,20 @@ export const metadata: Metadata = {
   },
   description:
     "Un solo posto per imparare giocando: inglese, matematica, italiano, orologio, logica e geografia con minigiochi per bambini. Crea il tuo nome: stelle e progressi ti seguono su ogni dispositivo.",
+  applicationName: "Little Explorer",
+  // Installata sulla schermata Home di iPhone/iPad si apre a tutto schermo, come un'app.
+  appleWebApp: {
+    capable: true,
+    title: "Little Explorer",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {
   // Nessun blocco dello zoom: il testo deve poter essere ingrandito (WCAG 1.4.4).
   width: "device-width",
   initialScale: 1,
+  themeColor: "#28775b",
 };
 
 /** La sessione viene letta sul server, dietro un confine Suspense, e passata al provider client. */
@@ -72,6 +81,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="it" className={`${nunito.variable} ${jakarta.variable}`} data-scroll-behavior="smooth">
       <body>
+        <PwaSetup />
         <SoundProvider>
           <Suspense fallback={<AppLoading />}>
             <SessionGate>{children}</SessionGate>

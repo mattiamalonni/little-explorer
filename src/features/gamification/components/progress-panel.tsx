@@ -27,6 +27,7 @@ import {
 import { BadgeGlyph } from "@/features/gamification/components/badge-glyph";
 import { useGamification } from "@/features/gamification/components/gamification-context";
 import { BADGES, BADGE_COUNT, levelForStars, levelProgress, type World } from "@/features/gamification/lib/progress";
+import { OfflinePrepare } from "@/features/pwa/offline-prepare";
 
 const WORLD_STATS: { world: World; label: string; icon: LucideIcon }[] = [
   { world: "english", label: "Inglese", icon: BookOpen },
@@ -98,6 +99,10 @@ export function ProgressPanel({ onClose }: { onClose: () => void }) {
               {syncState === "error" ? (
                 <>
                   <CloudOff size={14} /> Progressi da salvare
+                </>
+              ) : syncState === "offline" ? (
+                <>
+                  <CloudOff size={14} /> Salvati qui, partono appena torna internet
                 </>
               ) : syncState === "saving" ? (
                 <>
@@ -201,6 +206,8 @@ export function ProgressPanel({ onClose }: { onClose: () => void }) {
             })}
           </ul>
         </section>
+
+        <OfflinePrepare />
 
         <footer className="gami-panel-footer">
           <p>

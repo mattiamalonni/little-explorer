@@ -137,6 +137,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     answer: recordAnswer,
     replace,
   } = useRoundController<Round, [GameId, RoundConfig?], [string]>({
+    storageKey: "italian",
     create: (previous, gameId, config) =>
       createRound(gameId, { entries: config?.selected, length: config?.roundLength }, previous ?? undefined),
     record: (current, selected) => {

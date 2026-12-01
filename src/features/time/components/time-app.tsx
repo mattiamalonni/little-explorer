@@ -95,6 +95,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     answer: recordAnswer,
     replace,
   } = useRoundController<Round, [TimeGameId, RoundConfig?], [string]>({
+    storageKey: "time",
     create: (previous, gameId, config) => createRound(gameId, config ?? {}, previous ?? undefined),
     record: (current, selected) => {
       if (current.answers.length >= current.questions.length) return current;

@@ -190,6 +190,17 @@ Le preferenze vengono salvate per utente e per gioco nel modello `GameSetting` (
 - Le API in `src/app/api` controllano la sessione lato server. `POST /api/progress/rounds` accetta solo il delta della partita, valida l'input e ricalcola il progresso in transazione; `DELETE /api/progress` azzera tutto. Non esiste più un endpoint che accetta uno snapshot di progressi scritto dal client.
 - Se su un browser esistono ancora progressi anonimi in `localStorage` (chiave `little-explorer:progress:v1`), vengono copiati nel nuovo account al momento della registrazione e poi rimossi. Il server li passa da `reconcileMigration()`, che ripristina le invarianti garantite dai round (risposte giuste ≤ stelle, partite perfette e giochi ≤ partite, serie ≤ partite, nessuna data futura) e scarta i badge non coerenti, tranne `streak-3` che resta sbloccato anche se la serie ricade. Un payload costruito a mano non può quindi seminare un account con valori impossibili.
 
+## App installabile e gioco offline
+
+- `src/app/manifest.ts`, `src/app/icon.tsx` e `src/app/apple-icon.tsx` rendono l'app installabile (tablet, telefono, schermata Home di iOS). Le icone sono generate con `ImageResponse` da `src/features/pwa/brand-icon.tsx`.
+- `public/sw.js` è il service worker, registrato **solo in produzione** (`src/features/pwa/pwa-setup.tsx`): in sviluppo la cache servirebbe JS vecchio, quindi lì un eventuale service worker rimasto viene tolto. Per provarlo in locale: `npx next build && npx next start`.
+  - File statici (JS/CSS di Next, illustrazioni, audio, icone): prima la cache. I file di Next stanno in una cache separata con un tetto di 400 voci, così quelli dei deploy vecchi non si accumulano.
+  - Pagine: prima la rete, poi l'ultima copia salvata, poi `public/offline.html`. Salvando la pagina di un gioco si riscarica in background anche la sua pagina dei risultati.
+  - API e richieste RSC vanno sempre alla rete. Offline Next non riesce a caricare la pagina successiva in background e fa un caricamento completo, servito dalla cache.
+- "Gioca offline" nel pannello dei traguardi scarica tutto in anticipo: `GET /offline-assets` elenca pagine dei giochi (e dei risultati), illustrazioni e audio (circa 10 MB).
+- La partita in corso è copiata nel `sessionStorage` della scheda (`useRoundController` con `storageKey`): dopo il caricamento completo della pagina dei risultati la partita si ritrova.
+- Le partite non ancora confermate dal server sono salvate in `localStorage` per account (`src/features/gamification/lib/offline-queue.ts`) e inviate da sole all'evento `online` o al caricamento successivo. Il server le riconosce per `roundId`, quindi un doppio invio non conta due volte. All'uscita dall'account coda e pagine salvate vengono cancellate.
+
 ## Avvio locale
 
 Node.js 22.18 o successivo.

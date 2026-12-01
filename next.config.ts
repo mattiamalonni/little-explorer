@@ -48,6 +48,14 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders },
       { source: "/audio/:path*", headers: immutable },
       { source: "/illustrations/:path*", headers: immutable },
+      // Il service worker va sempre ricontrollato, altrimenti una versione vecchia resta attiva a lungo.
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        ],
+      },
     ];
   },
   turbopack: {

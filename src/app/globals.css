@@ -183,6 +183,20 @@ svg {
   color: var(--green);
   background: var(--mint);
 }
+.app-offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  flex-shrink: 0;
+  border: 1px solid #ecdcb8;
+  border-radius: 999px;
+  color: #8b6a2b;
+  background: #fdf4df;
+  font-size: 13px;
+  font-weight: 800;
+}
 .app-sound-toggle {
   width: 42px;
   height: 42px;

@@ -87,6 +87,7 @@ function usePlay() {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { round, start, answer, replace } = useRoundController<Round, [GameId, Limit, { length?: number }?], [string, number]>({
+    storageKey: "math",
     create: (previous, id, nextLimit, options) => createRound(id, nextLimit, { length: options?.length }, previous ?? undefined),
     record: (current, questionId, selected) => recordAnswer(current, questionId, selected),
   });

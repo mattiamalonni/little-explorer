@@ -32,6 +32,8 @@ import {
   type RoundReward,
   type World,
 } from "@/features/gamification/lib/progress";
+import { clearOfflineState, readOfflineState, trimRewards, writeOfflineState } from "@/features/gamification/lib/offline-queue";
+import { clearOfflinePages } from "@/features/pwa/service-worker";
 function hasMeaningfulProgress(progress: Progress): boolean {
   return (
     progress.stars > 0 ||
@@ -78,9 +80,22 @@ export function GamificationProvider({
   const savingSettingsRef = useRef(false);
   const pendingResetRef = useRef(false);
   const flushingResetRef = useRef(false);
+  const userRef = useRef<SessionUser | null>(user);
+
+  /** Copia su dispositivo delle partite non ancora confermate (vedi offline-queue). */
+  const persistOffline = useCallback(() => {
+    const current = userRef.current;
+    if (!current) return;
+    writeOfflineState(current.id, {
+      progress: progressRef.current,
+      pending: [...pendingRoundsRef.current.values()],
+      rewards: trimRewards(rewardsRef.current),
+    });
+  }, []);
 
   const applySession = useCallback((payload: SessionPayload) => {
     const next = normalizeProgress(payload.progress);
+    userRef.current = payload.user;
     progressRef.current = next;
     rewardsRef.current.clear();
     pendingRoundsRef.current.clear();
@@ -189,13 +204,19 @@ export function GamificationProvider({
           // La reward confermata dal DB sostituisce quella ottimistica nella schermata risultati.
           setConfirmedRewards((current) => ({ ...current, [roundId]: result.reward }));
           // Se nel frattempo è stato chiesto l'azzeramento, non riscrivere il progresso.
-          if (!pendingResetRef.current) {
+          // Con altre partite ancora in coda il progresso del server non le contiene: si tiene
+          // quello del browser finché la coda non è vuota.
+          if (!pendingResetRef.current && pendingRoundsRef.current.size === 0) {
             progressRef.current = result.progress;
             setProgress(result.progress);
           }
+          persistOffline();
         } catch {
+          // fetch fallisce solo senza rete: la partita resta salvata sul dispositivo e riparte
+          // da sola all'evento "online" (vedi sotto).
           pendingRoundsRef.current.set(roundId, input);
-          setSyncState("error");
+          persistOffline();
+          setSyncState("offline");
           return;
         }
       }
@@ -204,7 +225,7 @@ export function GamificationProvider({
     } finally {
       savingRoundsRef.current = false;
     }
-  }, [handleSessionExpired]);
+  }, [handleSessionExpired, persistOffline]);
 
   const flushReset = useCallback(async () => {
     if (flushingResetRef.current || !pendingResetRef.current) return;
@@ -259,8 +280,9 @@ export function GamificationProvider({
             return;
           }
         } catch {
+          // Senza rete: le scelte restano valide su questo dispositivo e ripartono all'evento "online".
           pendingSettingsRef.current.set(key, update);
-          setSyncState("error");
+          setSyncState("offline");
           return;
         }
       }
@@ -363,6 +385,10 @@ export function GamificationProvider({
       // Anche senza rete, l'interfaccia torna alla schermata di accesso.
     }
 
+    // Sul dispositivo non devono restare nome e progressi di chi è uscito.
+    if (userRef.current) clearOfflineState(userRef.current.id);
+    userRef.current = null;
+    void clearOfflinePages();
     pendingRoundsRef.current.clear();
     pendingSettingsRef.current.clear();
     pendingResetRef.current = false;
@@ -393,11 +419,41 @@ export function GamificationProvider({
       rewardsRef.current.set(input.roundId, result.reward);
       setProgress(result.progress);
       pendingRoundsRef.current.set(input.roundId, input);
+      // Prima su dispositivo, poi in rete: se l'app si chiude senza connessione la partita non si perde.
+      persistOffline();
       void flushRounds();
       return result.reward;
     },
-    [flushRounds, serverToday],
+    [flushRounds, persistOffline, serverToday],
   );
+
+  // Riprende le partite rimaste in coda (app chiusa offline) e ricorda le ricompense già date.
+  const userId = user?.id ?? null;
+  useEffect(() => {
+    if (!userId || status !== "ready") return;
+    const stored = readOfflineState(userId);
+    if (!stored) return;
+    for (const [roundId, reward] of Object.entries(stored.rewards)) {
+      if (!rewardsRef.current.has(roundId)) rewardsRef.current.set(roundId, reward);
+    }
+    if (stored.pending.length === 0) return;
+    for (const input of stored.pending) pendingRoundsRef.current.set(input.roundId, input);
+    // Il progresso salvato include già le partite in coda: è più recente di quello della pagina.
+    progressRef.current = stored.progress;
+    // Sincronizzazione con un sistema esterno (localStorage), possibile solo dopo il montaggio.
+    // oxlint-disable-next-line react/set-state-in-effect
+    setProgress(stored.progress);
+    void flushRounds();
+  }, [flushRounds, status, userId]);
+
+  // Appena torna la connessione, invia quello che è rimasto in coda.
+  useEffect(() => {
+    function handleOnline() {
+      if (pendingRoundsRef.current.size > 0 || pendingSettingsRef.current.size > 0) retrySave();
+    }
+    window.addEventListener("online", handleOnline);
+    return () => window.removeEventListener("online", handleOnline);
+  }, [retrySave]);
 
   const openProgress = useCallback(() => setPanelOpen(true), []);
   const closeProgress = useCallback(() => setPanelOpen(false), []);
@@ -408,6 +464,7 @@ export function GamificationProvider({
     rewardsRef.current.clear();
     pendingRoundsRef.current.clear();
     pendingResetRef.current = true;
+    if (userRef.current) clearOfflineState(userRef.current.id);
     setConfirmedRewards({});
     clearProgress();
     setProgress(next);
