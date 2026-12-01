@@ -87,23 +87,28 @@ export function Illustration({ asset, className = "", alt = "" }: { asset: strin
 
 const LEVEL_SINGULAR: Record<Level, string> = { facile: "facile", medio: "media", difficile: "difficile" };
 
+const SYLLABLE_LEVEL_HINTS: Record<Level, string> = {
+  facile: "sillabe semplici: ca-sa, a-pe",
+  medio: "doppie e gruppi: gat-to, pa-sta",
+  difficile: "GN, GLI, SC, CH, QU e vocali vicine: ra-gno, fio-re",
+};
+const SYLLABLE_LEVEL_OPTIONS = LEVEL_OPTIONS.map((option) => ({ ...option, hint: SYLLABLE_LEVEL_HINTS[option.id] }));
+
 function setupFacets(syllables: boolean, withLevels: boolean): SetupFacet[] {
   const facets: SetupFacet[] = [];
   if (withLevels) {
     facets.push({
       id: "livello",
       label: "Difficoltà",
-      options: LEVEL_OPTIONS,
-      note: syllables
-        ? "Facili: sillabe semplici (ca-sa). Medie: doppie e gruppi di consonanti (gat-to, pa-sta). Difficili: GN, GLI, SC, CH, QU e vocali vicine (ra-gno, fio-re)."
-        : "Le parole facili sono corte, quelle difficili più lunghe e con più consonanti vicine.",
+      options: syllables ? SYLLABLE_LEVEL_OPTIONS : LEVEL_OPTIONS,
+      note: syllables ? undefined : "Le parole facili sono corte, quelle difficili più lunghe e con più consonanti vicine.",
     });
   }
   if (syllables) {
     facets.push({
       id: "lunghezza",
       label: "Lunghezza",
-      options: SYLLABLE_KINDS.map((item) => ({ id: item.kind, label: item.label })),
+      options: SYLLABLE_KINDS.map((item) => ({ id: item.kind, label: item.label, hint: item.example })),
     });
   }
   return facets;

@@ -57,9 +57,22 @@ import { speakItalian, stopSpeech } from "@/features/gamification/lib/speech";
 import { useSound } from "@/features/gamification/components/sound-context";
 
 /** Nel gioco misto si scelgono i tipi di sfida da mescolare. */
+const kindIcons: Record<Exclude<LogicGameId, "mixed">, Tile> = {
+  patterns: { shape: { kind: "arrow", color: "coral", size: "medium", rotation: 90 } },
+  "odd-one-out": { image: "bee" },
+  matrices: { shape: { kind: "square", color: "violet", size: "medium" } },
+  riddles: { shape: { kind: "star", color: "sun", size: "medium" } },
+  robot: { shape: { kind: "arrow", color: "green", size: "medium", rotation: 0 } },
+  scales: { shape: { kind: "circle", color: "sky", size: "medium" } },
+};
 const kindItems = games
-  .filter((entry) => entry.id !== "mixed")
-  .map((entry) => ({ id: entry.id, label: entry.subtitle, hint: entry.title }));
+  .filter((entry): entry is Game & { id: Exclude<LogicGameId, "mixed"> } => entry.id !== "mixed")
+  .map((entry) => ({
+    id: entry.id,
+    label: entry.subtitle,
+    hint: entry.title,
+    icon: <TileView tile={kindIcons[entry.id]} size={30} />,
+  }));
 
 type PlayContext = {
   round: Round | null;

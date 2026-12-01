@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { ArrowRight, Check, ChevronDown, ListChecks, Minus, Plus } from "lucide-react";
 import { useGamification } from "@/features/gamification/components/gamification-context";
 import { MAX_ROUND_LENGTH, settingFor, type GameSetting } from "@/features/gamification/lib/game-settings";
@@ -14,6 +14,8 @@ export type SetupItem = {
   lang?: string;
   hint?: string;
   image?: string;
+  /** Un'icona disegnata, al posto dell'immagine. */
+  icon?: ReactNode;
   color?: string;
   number?: number;
   text?: string;
@@ -26,6 +28,8 @@ export type SetupItem = {
 export type SetupGroup = {
   id: string;
   label: string;
+  /** Un esempio breve, mostrato nella legenda sotto i filtri (per esempio "ca-sa"). */
+  hint?: string;
 };
 
 /**
@@ -186,6 +190,9 @@ export function GameSetup({
   // Il massimo dipende dalle voci scelte, non dal gioco: lo diciamo sotto il contatore.
   const limitedBySelection = allIds.length > 0 && !repeatItems && selected.length < maxRoundLength;
   const enoughItems = allIds.length === 0 || selected.length >= minItems;
+  const filtering = facets.some((facet) => (filters[facet.id] ?? []).length > 0);
+  // Con un filtro attivo la griglia mostra solo le voci che lo rispettano.
+  const visibleItems = filtering ? items.filter((item) => passesFilters(item, facets, filters)) : items;
 
   function persist(nextSelected: readonly string[], nextLength: number, nextLimit: number | null) {
     updateGameSetting(world, gameId, selectionToSetting(nextSelected, allIds, nextLength, choice ? nextLimit : null));
@@ -264,7 +271,9 @@ export function GameSetup({
               onClick={() => toggleItem(item.id)}
             >
               <span className="game-setup-item-media" aria-hidden="true">
-                {item.number !== undefined ? (
+                {item.icon ? (
+                  <span className="game-setup-icon">{item.icon}</span>
+                ) : item.number !== undefined ? (
                   <span className="game-setup-number">{item.number}</span>
                 ) : item.color ? (
                   <span className="game-setup-color" style={{ backgroundColor: item.color }} />
@@ -326,9 +335,13 @@ export function GameSetup({
           </div>
           {facets.map((facet) => {
             const active = filters[facet.id] ?? [];
+            // I numeri tengono conto degli altri filtri: con "Facili" attivo, "Bisillabe" conta le bisillabe facili.
+            const others = { ...filters, [facet.id]: [] };
+            const matching = items.filter((item) => passesFilters(item, facets, others));
             const options = facet.options
-              .map((option) => ({ ...option, count: items.filter((item) => tagOf(item, facet.id) === option.id).length }))
-              .filter((option) => option.count > 0);
+              .filter((option) => items.some((item) => tagOf(item, facet.id) === option.id))
+              .map((option) => ({ ...option, count: matching.filter((item) => tagOf(item, facet.id) === option.id).length }));
+            const legend = facet.options.filter((option) => option.hint);
             if (options.length < 2) return null;
             return (
               <div key={facet.id} className="game-setup-facet">
@@ -348,12 +361,22 @@ export function GameSetup({
                       key={option.id}
                       type="button"
                       aria-pressed={active.includes(option.id)}
+                      disabled={option.count === 0 && !active.includes(option.id)}
                       onClick={() => toggleFacetOption(facet, option.id)}
                     >
                       {option.label} <span>{option.count}</span>
                     </button>
                   ))}
                 </div>
+                {legend.length > 0 && (
+                  <ul className="game-setup-facet-legend">
+                    {legend.map((option) => (
+                      <li key={option.id}>
+                        <strong>{option.label}</strong> {option.hint}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {facet.note && <p className="game-setup-facet-note">{facet.note}</p>}
               </div>
             );
@@ -361,7 +384,7 @@ export function GameSetup({
           {sections && sections.length > 0 ? (
             <div className="game-setup-sections">
               {sections.map((section) => {
-                const list = items.filter((item) => item.group === section.id);
+                const list = visibleItems.filter((item) => item.group === section.id);
                 if (list.length === 0) return null;
                 const ids = list.map((item) => item.id);
                 const count = ids.filter((id) => selected.includes(id)).length;
@@ -405,7 +428,7 @@ export function GameSetup({
               })}
             </div>
           ) : (
-            renderItems(items, "Voci disponibili")
+            renderItems(visibleItems, "Voci disponibili")
           )}
           {!enoughItems && (
             <p className="game-setup-warning" role="status">

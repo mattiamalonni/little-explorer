@@ -1327,7 +1327,7 @@
 }
 .subject-language .syllable-rules {
   width: min(100%, 640px);
-  margin: 4px auto 0;
+  margin: 4px auto 18px;
   padding: 10px 16px;
   border: 1px solid var(--line);
   border-radius: 8px;
