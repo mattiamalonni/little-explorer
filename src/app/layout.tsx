@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito, Plus_Jakarta_Sans } from "next/font/google";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { getSessionUser } from "@/features/auth/lib/session";
 import { AppLoading } from "@/features/gamification/components/app-loading";
@@ -40,6 +41,10 @@ export const viewport: Viewport = {
 
 /** La sessione viene letta sul server, dietro un confine Suspense, e passata al provider client. */
 async function SessionGate({ children }: { children: React.ReactNode }) {
+  // La validità della sessione e il giorno corrente dipendono dall'ora della richiesta:
+  // senza questo il prerender (anche quello di prefetch, che vede già i cookie)
+  // incontra Date.now() e Next segnala un valore instabile.
+  await connection();
   let initialSession: InitialSession;
   try {
     const user = await getSessionUser();
