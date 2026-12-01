@@ -16,6 +16,12 @@ import { games as logicGames } from "@/features/logic/data/games";
 import { games as geographyGames } from "@/features/geography/data/games";
 import { LogicShape } from "@/features/logic/components/logic-shape";
 
+// La home sta direttamente sotto il root layout, che legge la sessione dietro un <Suspense>
+// (tutta l'app richiede il login): entrarci da fuori non può essere istantaneo, e la
+// validazione di Next non riesce a renderizzare questo segmento. Le navigazioni tra i mondi,
+// con il root layout già montato, restano validate.
+export const instant = false;
+
 const totalGames =
   englishGames.length + mathGames.length + italianGames.length + timeGames.length + logicGames.length + geographyGames.length;
 
@@ -207,6 +213,7 @@ export default function HubPage() {
               alt=""
               width={172}
               height={172}
+              loading="eager"
               fetchPriority="high"
               unoptimized
             />

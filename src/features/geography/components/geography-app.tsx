@@ -89,6 +89,7 @@ function Illustration({
       alt={alt}
       width={160}
       height={160}
+      loading={important ? "eager" : undefined}
       fetchPriority={important ? "high" : undefined}
       unoptimized
     />
