@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ProgressBanner } from "@/features/gamification/components/progress-banner";
 import { RoundRewards } from "@/features/gamification/components/round-rewards";
 import { GameCard } from "@/features/gamification/components/game-card";
+import { useAnswerShortcuts } from "@/features/gamification/hooks/use-answer-shortcuts";
 import { WorldGreeting } from "@/features/gamification/components/greeting";
 import { GameSetup } from "@/features/gamification/components/game-setup";
 import { useRoundReward } from "@/features/gamification/components/use-round-reward";
@@ -358,6 +359,7 @@ function QuestionCard({ round, game }: { round: Round; game: Game }) {
 }
 
 export function PlayGame({ game }: { game: Game }) {
+  useAnswerShortcuts();
   const { round, start } = usePlay();
   const active = round?.gameId === game.id && round.answers.length < round.questions.length ? round : null;
   return (

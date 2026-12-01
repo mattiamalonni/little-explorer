@@ -38,6 +38,7 @@ import { ProgressBanner } from "@/features/gamification/components/progress-bann
 import { RoundRewards } from "@/features/gamification/components/round-rewards";
 import { LEVEL_OPTIONS } from "@/features/gamification/lib/levels";
 import { GameCard } from "@/features/gamification/components/game-card";
+import { useAnswerShortcuts } from "@/features/gamification/hooks/use-answer-shortcuts";
 import { WorldGreeting } from "@/features/gamification/components/greeting";
 import { GameSetup } from "@/features/gamification/components/game-setup";
 import { useRoundReward } from "@/features/gamification/components/use-round-reward";
@@ -350,6 +351,7 @@ function ReviewVisual({ question }: { question: Question }) {
 }
 
 export function PlayGame({ game }: { game: Game }) {
+  useAnswerShortcuts();
   const { round, start, answer } = usePlay();
   const router = useRouter();
   const [selected, setSelected] = useState<string | null>(null);
