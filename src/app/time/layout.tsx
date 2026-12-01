@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function TimeLayout({ children }: LayoutProps<"/time">) {
   return (
-    <div className="subject subject-math subject-time">
+    <div className="subject skin-blocks subject-time">
       <AppShell>{children}</AppShell>
     </div>
   );

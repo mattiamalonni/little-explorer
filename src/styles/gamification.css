@@ -712,11 +712,11 @@
 .gami-reward-button:hover {
   background: #fff4d6;
 }
-.subject-language .gami-reward + .review-section,
-.subject-math .gami-reward + .review-section {
+.skin-storybook .gami-reward + .review-section,
+.skin-blocks .gami-reward + .review-section {
   margin-top: 30px;
 }
-.subject-language .gami-banner {
+.skin-storybook .gami-banner {
   margin-bottom: 8px;
 }
 
@@ -1277,7 +1277,7 @@
   .gami-pill-label {
     display: none;
   }
-  .subject-math .header-right .gami-pill {
+  .skin-blocks .header-right .gami-pill {
     margin-right: 8px;
   }
   .gami-pill {

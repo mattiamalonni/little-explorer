@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function MathLayout({ children }: LayoutProps<"/math">) {
   return (
-    <div className="subject subject-math">
+    <div className="subject skin-blocks">
       <AppShell>{children}</AppShell>
     </div>
   );

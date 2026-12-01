@@ -38,6 +38,7 @@ import { ProgressBanner } from "@/features/gamification/components/progress-bann
 import { RoundRewards } from "@/features/gamification/components/round-rewards";
 import { LEVEL_OPTIONS } from "@/features/gamification/lib/levels";
 import { GameCard } from "@/features/gamification/components/game-card";
+import { WorldGreeting } from "@/features/gamification/components/greeting";
 import { GameSetup } from "@/features/gamification/components/game-setup";
 import { useRoundReward } from "@/features/gamification/components/use-round-reward";
 import { ProgressTrack } from "@/features/gamification/components/progress-track";
@@ -69,7 +70,18 @@ function usePlay() {
   return context;
 }
 
-function Illustration({ asset, className = "", alt = "" }: { asset: string; className?: string; alt?: string }) {
+function Illustration({
+  asset,
+  className = "",
+  alt = "",
+  important = false,
+}: {
+  asset: string;
+  className?: string;
+  alt?: string;
+  /** L'immagine principale della pagina: il browser la scarica per prima. */
+  important?: boolean;
+}) {
   return (
     <Image
       className={`illustration ${className}`}
@@ -77,6 +89,7 @@ function Illustration({ asset, className = "", alt = "" }: { asset: string; clas
       alt={alt}
       width={160}
       height={160}
+      fetchPriority={important ? "high" : undefined}
       unoptimized
     />
   );
@@ -233,19 +246,16 @@ export function Dashboard() {
             </span>{" "}
             UN PICCOLO MONDO DA ESPLORARE
           </span>
-          <h1 id="welcome-title">
-            Ciao, piccolo
-            <br />
-            <span>geografo!</span>
+          <WorldGreeting nickname="geografo">
             <span className="hello-star" aria-hidden="true">
               <Globe2 />
             </span>
-          </h1>
+          </WorldGreeting>
           <p>Bandiere, continenti, la cartina d&apos;Italia e la bussola: il mondo è grande, scopriamolo insieme.</p>
         </div>
         <div className="welcome-art" aria-hidden="true">
           <span className="welcome-bubble">Dove andiamo?</span>
-          <Illustration asset="globe" className="welcome-rocket" />
+          <Illustration asset="globe" className="welcome-rocket" important />
           <span className="welcome-letter letter-a">N</span>
           <span className="welcome-letter letter-b">E</span>
           <span className="welcome-letter letter-c">S</span>

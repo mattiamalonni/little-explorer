@@ -1,22 +1,24 @@
-.subject-math {
+/* Aspetto "blocks" (tessere e blocchi colorati), usato da Math, Orologio e Logica.
+   Tutto è sotto `.skin-blocks`; contiene anche i pezzi specifici di Math (blocchi, aiuti al calcolo). */
+.skin-blocks {
   --muted: #647166;
 }
-.subject-math .brand,
-.subject-math .equation,
-.subject-math .answer-option,
-.subject-math .number-blocks,
-.subject-math .hero-number,
-.subject-math .hero-small {
+.skin-blocks .brand,
+.skin-blocks .equation,
+.skin-blocks .answer-option,
+.skin-blocks .number-blocks,
+.skin-blocks .hero-number,
+.skin-blocks .hero-small {
   font-family: var(--font-nunito), sans-serif;
 }
-.subject-math h1:focus {
+.skin-blocks h1:focus {
   outline: none;
 }
-.subject-math .page-width {
+.skin-blocks .page-width {
   width: min(var(--shell-max), calc(100% - var(--shell-gutter) * 2));
   margin-inline: auto;
 }
-.subject-math .skip-link {
+.skin-blocks .skip-link {
   position: fixed;
   top: -80px;
   left: 20px;
@@ -24,15 +26,15 @@
   padding: 15px;
   background: white;
 }
-.subject-math .skip-link:focus {
+.skin-blocks .skip-link:focus {
   top: 12px;
 }
-.subject-math .site-header {
+.skin-blocks .site-header {
   height: var(--shell-header-height);
   border-bottom: 1px solid var(--line);
   background: white;
 }
-.subject-math .header-inner {
+.skin-blocks .header-inner {
   width: min(var(--shell-max), calc(100% - var(--shell-gutter) * 2));
   height: 100%;
   margin: auto;
@@ -40,21 +42,21 @@
   align-items: center;
   gap: 65px;
 }
-.subject-math .brand {
+.skin-blocks .brand {
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: 28px;
   font-weight: 900;
 }
-.subject-math .brand-sub {
+.skin-blocks .brand-sub {
   color: var(--green);
   font-weight: 700;
 }
-.subject-math .brand-dot {
+.skin-blocks .brand-dot {
   color: #e88f77;
 }
-.subject-math .brand-mark {
+.skin-blocks .brand-mark {
   width: 40px;
   height: 42px;
   display: grid;
@@ -64,7 +66,7 @@
   border-radius: 12px 12px 16px 5px;
   transform: rotate(-6deg);
 }
-.subject-math .nav-home {
+.skin-blocks .nav-home {
   min-height: 44px;
   display: flex;
   align-items: center;
@@ -72,20 +74,20 @@
   font-size: 13px;
   font-weight: 700;
 }
-.subject-math .nav-home.active {
+.skin-blocks .nav-home.active {
   color: var(--green);
 }
-.subject-math .header-right {
+.skin-blocks .header-right {
   margin-left: auto;
   display: flex;
   align-items: center;
   gap: 22px;
 }
-.subject-math .header-note {
+.skin-blocks .header-note {
   color: var(--muted);
   font-size: 12px;
 }
-.subject-math .icon-button {
+.skin-blocks .icon-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -97,10 +99,10 @@
   background: white;
   flex-shrink: 0;
 }
-.subject-math .icon-button:hover {
+.skin-blocks .icon-button:hover {
   background: var(--mint);
 }
-.subject-math .audio-notice {
+.skin-blocks .audio-notice {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -108,17 +110,17 @@
   padding: 10px 24px;
   background: #fff2d6;
 }
-.subject-math .dashboard {
+.skin-blocks .dashboard {
   padding-top: 48px;
 }
-.subject-math .welcome {
+.skin-blocks .welcome {
   display: flex;
   justify-content: space-between;
   align-items: center;
   min-height: 265px;
   padding: 0 30px 35px 0;
 }
-.subject-math .eyebrow {
+.skin-blocks .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -128,18 +130,18 @@
   letter-spacing: 1px;
   color: var(--green);
 }
-.subject-math .eyebrow svg {
+.skin-blocks .eyebrow svg {
   color: #b68035;
 }
-.subject-math .welcome h1 {
+.skin-blocks .welcome h1 {
   font-size: 50px;
   line-height: 1.15;
   margin-top: 16px;
 }
-.subject-math .welcome h1 > span {
+.skin-blocks .welcome h1 > span {
   color: var(--green);
 }
-.subject-math .hello-flower {
+.skin-blocks .hello-flower {
   display: inline-block;
   vertical-align: middle;
   margin-left: 14px;
@@ -147,18 +149,18 @@
   width: 38px;
   height: 38px;
 }
-.subject-math .welcome p {
+.skin-blocks .welcome p {
   color: var(--muted);
   margin-top: 18px;
   line-height: 1.7;
 }
-.subject-math .welcome-art {
+.skin-blocks .welcome-art {
   width: 300px;
   height: 230px;
   position: relative;
   flex-shrink: 0;
 }
-.subject-math .welcome-art::before {
+.skin-blocks .welcome-art::before {
   content: "";
   position: absolute;
   inset: 24px 12px 10px;
@@ -166,7 +168,7 @@
   border: 1px dashed #d2decd;
   transform: rotate(-15deg);
 }
-.subject-math .welcome-bubble {
+.skin-blocks .welcome-bubble {
   position: absolute;
   right: 3px;
   top: 0;
@@ -177,8 +179,8 @@
   font-size: 12px;
   transform: rotate(5deg);
 }
-.subject-math .hero-number,
-.subject-math .hero-small {
+.skin-blocks .hero-number,
+.skin-blocks .hero-small {
   position: absolute;
   display: grid;
   place-items: center;
@@ -186,7 +188,7 @@
   font-weight: 900;
   box-shadow: 0 6px 0 #d9b795;
 }
-.subject-math .hero-number {
+.skin-blocks .hero-number {
   top: 55px;
   left: 32px;
   width: 115px;
@@ -196,7 +198,7 @@
   font-size: 69px;
   transform: rotate(-12deg);
 }
-.subject-math .hero-small {
+.skin-blocks .hero-small {
   top: 105px;
   right: 18px;
   width: 77px;
@@ -207,7 +209,7 @@
   transform: rotate(10deg);
   box-shadow: 0 5px 0 #b5cebd;
 }
-.subject-math .hero-plus {
+.skin-blocks .hero-plus {
   position: absolute;
   top: 85px;
   left: 163px;
@@ -215,21 +217,21 @@
   font-size: 45px;
   font-weight: 700;
 }
-.subject-math .hero-star {
+.skin-blocks .hero-star {
   position: absolute;
   top: 37px;
   left: 3px;
   color: #dab659;
   transform: rotate(-15deg);
 }
-.subject-math .hero-caption {
+.skin-blocks .hero-caption {
   position: absolute;
   bottom: 3px;
   left: 68px;
   color: var(--muted);
   font-size: 12px;
 }
-.subject-math .section-heading {
+.skin-blocks .section-heading {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -237,18 +239,18 @@
   padding-bottom: 22px;
   border-bottom: 1px solid var(--line);
 }
-.subject-math .section-heading h2 {
+.skin-blocks .section-heading h2 {
   font-size: 26px;
   margin-top: 6px;
 }
-.subject-math .small-note {
+.skin-blocks .small-note {
   display: flex;
   gap: 7px;
   color: var(--muted);
   font-size: 12px;
   padding-bottom: 4px;
 }
-.subject-math .segmented-control {
+.skin-blocks .segmented-control {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -257,7 +259,7 @@
   background: #f0f3ed;
   border-radius: 9px;
 }
-.subject-math .segmented-control button {
+.skin-blocks .segmented-control button {
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -267,17 +269,17 @@
   font-size: 12px;
   font-weight: 700;
 }
-.subject-math .segmented-control button[aria-pressed="true"] {
+.skin-blocks .segmented-control button[aria-pressed="true"] {
   background: white;
   color: var(--green);
   box-shadow: 0 2px 6px #283c3410;
 }
-.subject-math .games-grid {
+.skin-blocks .games-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 }
-.subject-math .game-card {
+.skin-blocks .game-card {
   border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
@@ -286,39 +288,39 @@
     transform 0.2s,
     box-shadow 0.2s;
 }
-.subject-math .game-card:hover {
+.skin-blocks .game-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 10px 23px #273a3210;
 }
-.subject-math .game-art {
+.skin-blocks .game-art {
   height: 210px;
   position: relative;
   overflow: hidden;
   background-image: radial-gradient(#ffffff90 1px, transparent 1px);
   background-size: 15px 15px;
 }
-.subject-math .art-addition {
+.skin-blocks .art-addition {
   background-color: #fae9df;
 }
-.subject-math .art-subtraction {
+.skin-blocks .art-subtraction {
   background-color: #e2eee8;
 }
-.subject-math .art-multiplication {
+.skin-blocks .art-multiplication {
   background-color: #f8ecd0;
 }
-.subject-math .art-division {
+.skin-blocks .art-division {
   background-color: #dfeaf4;
 }
-.subject-math .art-doubles-halves {
+.skin-blocks .art-doubles-halves {
   background-color: #e9e4f6;
 }
-.subject-math .art-mixed {
+.skin-blocks .art-mixed {
   background-color: #ede8f5;
 }
-.subject-math .art-all {
+.skin-blocks .art-all {
   background-color: #e5eedb;
 }
-.subject-math .number-blocks {
+.skin-blocks .number-blocks {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -326,7 +328,7 @@
   height: 100%;
   padding-bottom: 12px;
 }
-.subject-math .number-blocks > span {
+.skin-blocks .number-blocks > span {
   display: grid;
   place-items: center;
   width: 67px;
@@ -339,52 +341,52 @@
   font-weight: 900;
   transform: rotate(-10deg);
 }
-.subject-math .number-blocks > span:nth-child(2) {
+.skin-blocks .number-blocks > span:nth-child(2) {
   background: #fff2bf;
   color: #967627;
   border-color: #dac77e;
   transform: translateY(9px) rotate(5deg);
 }
-.subject-math .number-blocks > span:nth-child(3) {
+.skin-blocks .number-blocks > span:nth-child(3) {
   background: #dceafa;
   color: #557fa5;
   border-color: #a5bfd8;
   transform: rotate(11deg);
 }
-.subject-math .art-subtraction .number-blocks > span:first-child {
+.skin-blocks .art-subtraction .number-blocks > span:first-child {
   color: var(--green);
   border-color: #a8c8b7;
 }
-.subject-math .art-multiplication .number-blocks > span:first-child {
+.skin-blocks .art-multiplication .number-blocks > span:first-child {
   color: #9a6b24;
   border-color: #d8bb78;
 }
-.subject-math .art-division .number-blocks > span:first-child {
+.skin-blocks .art-division .number-blocks > span:first-child {
   color: #3f7291;
   border-color: #a5c7da;
 }
-.subject-math .art-all .number-blocks > span:first-child {
+.skin-blocks .art-all .number-blocks > span:first-child {
   color: var(--green);
   border-color: #a8c8b7;
 }
-.subject-math .art-doubles-halves .art-spark {
+.skin-blocks .art-doubles-halves .art-spark {
   color: #8874a6;
 }
-.subject-math .art-spark {
+.skin-blocks .art-spark {
   position: absolute;
   top: 26px;
   left: 28px;
   color: #ab8053;
   transform: rotate(-10deg);
 }
-.subject-math .art-star {
+.skin-blocks .art-star {
   position: absolute;
   bottom: 35px;
   right: 30px;
   color: #a58c52;
   transform: rotate(15deg);
 }
-.subject-math .art-sticker {
+.skin-blocks .art-sticker {
   position: absolute;
   bottom: 17px;
   left: 28px;
@@ -395,58 +397,58 @@
   padding: 4px 8px;
   transform: rotate(-4deg);
 }
-.subject-math .game-card-body {
+.skin-blocks .game-card-body {
   padding: 23px 26px 20px;
 }
-.subject-math .category-label {
+.skin-blocks .category-label {
   color: #a46240;
   font-size: 12px;
   font-weight: 800;
 }
-.subject-math .label-subtraction {
+.skin-blocks .label-subtraction {
   color: var(--green);
 }
-.subject-math .label-multiplication {
+.skin-blocks .label-multiplication {
   color: #9a6b24;
 }
-.subject-math .label-division {
+.skin-blocks .label-division {
   color: #3f7291;
 }
-.subject-math .label-doubles-halves {
+.skin-blocks .label-doubles-halves {
   color: #6e5c9a;
 }
-.subject-math .label-mixed {
+.skin-blocks .label-mixed {
   color: #79609a;
 }
-.subject-math .label-all {
+.skin-blocks .label-all {
   color: #4f7a45;
 }
-.subject-math .game-card:last-child:nth-child(odd) {
+.skin-blocks .game-card:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
-.subject-math .game-card h3 {
+.skin-blocks .game-card h3 {
   font-size: 25px;
   margin: 8px 0;
 }
-.subject-math .game-card p {
+.skin-blocks .game-card p {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
 }
-.subject-math .game-card-bottom {
+.skin-blocks .game-card-bottom {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-top: 22px;
 }
-.subject-math .game-card-bottom > span:first-child {
+.skin-blocks .game-card-bottom > span:first-child {
   display: flex;
   align-items: center;
   gap: 7px;
   color: var(--muted);
   font-size: 12px;
 }
-.subject-math .play-arrow {
+.skin-blocks .play-arrow {
   display: grid;
   place-items: center;
   width: 36px;
@@ -455,11 +457,11 @@
   color: var(--green);
   background: #f0f4eb;
 }
-.subject-math .game-card:hover .play-arrow {
+.skin-blocks .game-card:hover .play-arrow {
   color: white;
   background: var(--green);
 }
-.subject-math .surprise-section {
+.skin-blocks .surprise-section {
   display: flex;
   align-items: center;
   gap: 20px;
@@ -469,7 +471,7 @@
   border-block: 1px solid #e0e7d9;
   border-radius: 5px;
 }
-.subject-math .surprise-icon {
+.skin-blocks .surprise-icon {
   width: 52px;
   height: 52px;
   display: grid;
@@ -481,20 +483,20 @@
   transform: rotate(-9deg);
   flex-shrink: 0;
 }
-.subject-math .surprise-section h2 {
+.skin-blocks .surprise-section h2 {
   font-size: 19px;
 }
-.subject-math .surprise-section p {
+.skin-blocks .surprise-section p {
   margin-top: 6px;
   font-size: 12px;
   line-height: 1.8;
   color: var(--muted);
 }
-.subject-math .surprise-section .button {
+.skin-blocks .surprise-section .button {
   margin-left: auto;
   flex-shrink: 0;
 }
-.subject-math .button {
+.skin-blocks .button {
   min-height: 46px;
   padding: 12px 18px;
   display: inline-flex;
@@ -508,26 +510,26 @@
   line-height: 1.5;
   transition: background 0.18s;
 }
-.subject-math .button-primary {
+.skin-blocks .button-primary {
   background: var(--green);
   color: white;
   border-bottom: 3px solid var(--green-dark);
 }
-.subject-math .button-primary:hover {
+.skin-blocks .button-primary:hover {
   background: var(--green-dark);
 }
-.subject-math .button-secondary {
+.skin-blocks .button-secondary {
   background: white;
   color: var(--green);
   border: 1px solid #c8d8cc;
 }
-.subject-math .button-secondary:hover {
+.skin-blocks .button-secondary:hover {
   background: var(--mint);
 }
-.subject-math .button:disabled {
+.skin-blocks .button:disabled {
   opacity: 0.5;
 }
-.subject-math .encouragement {
+.skin-blocks .encouragement {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -538,10 +540,10 @@
   line-height: 1.8;
   text-align: center;
 }
-.subject-math .encouragement svg {
+.skin-blocks .encouragement svg {
   color: #b48b69;
 }
-.subject-math .site-footer {
+.skin-blocks .site-footer {
   width: min(var(--shell-max), calc(100% - var(--shell-gutter) * 2));
   margin: auto;
   min-height: 78px;
@@ -553,18 +555,18 @@
   color: var(--muted);
   font-size: 12px;
 }
-.subject-math .site-footer > span {
+.skin-blocks .site-footer > span {
   display: flex;
   align-items: center;
   gap: 7px;
 }
-.subject-math .game-page,
-.subject-math .results-page {
+.skin-blocks .game-page,
+.skin-blocks .results-page {
   max-width: 900px;
   padding-top: 28px;
   min-height: calc(100svh - 166px);
 }
-.subject-math .back-link {
+.skin-blocks .back-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -572,52 +574,52 @@
   font-size: 12px;
   color: var(--muted);
 }
-.subject-math .back-link:hover {
+.skin-blocks .back-link:hover {
   color: var(--green);
 }
-.subject-math .game-toolbar {
+.skin-blocks .game-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 15px;
 }
-.subject-math .toolbar-title {
+.skin-blocks .toolbar-title {
   font-size: 12px;
   font-weight: 700;
 }
-.subject-math .toolbar-title > span {
+.skin-blocks .toolbar-title > span {
   color: var(--muted);
   font-weight: 400;
 }
-.subject-math .round-counter {
+.skin-blocks .round-counter {
   font-weight: 800;
 }
-.subject-math .round-counter > span {
+.skin-blocks .round-counter > span {
   color: var(--muted);
   font-weight: 400;
 }
-.subject-math .progress-track {
+.skin-blocks .progress-track {
   height: 6px;
   background: #e8eee5;
   border-radius: 6px;
   margin-top: 13px;
   overflow: hidden;
 }
-.subject-math .progress-track > span {
+.skin-blocks .progress-track > span {
   height: 100%;
   display: block;
   background: var(--green);
   transition: width 0.25s;
 }
-.subject-math .question-heading {
+.skin-blocks .question-heading {
   text-align: center;
   margin: 31px 0 20px;
 }
-.subject-math .question-heading h1 {
+.skin-blocks .question-heading h1 {
   font-size: 31px;
   margin-top: 6px;
 }
-.subject-math .question-stage {
+.skin-blocks .question-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -629,21 +631,21 @@
   background-image: radial-gradient(#ffffff90 1px, transparent 1px);
   background-size: 15px 15px;
 }
-.subject-math .equation {
+.skin-blocks .equation {
   font-size: clamp(36px, 6vw, 65px);
   font-weight: 900;
   line-height: 1.25;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.subject-math .equation > span {
+.skin-blocks .equation > span {
   color: #8d7453;
 }
-.subject-math .help-toggle {
+.skin-blocks .help-toggle {
   text-align: center;
   margin: 9px 0 13px;
 }
-.subject-math .text-button {
+.skin-blocks .text-button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -654,18 +656,18 @@
   font-size: 12px;
   font-weight: 700;
 }
-.subject-math .math-help {
+.skin-blocks .math-help {
   padding: 20px;
   margin-bottom: 22px;
   background: #fff9e9;
   border: 1px solid #eee0b9;
   border-radius: 10px;
 }
-.subject-math .math-help > p {
+.skin-blocks .math-help > p {
   line-height: 1.9;
   font-size: 13px;
 }
-.subject-math .ten-rod {
+.skin-blocks .ten-rod {
   position: relative;
   display: inline-block;
   flex-shrink: 0;
@@ -675,7 +677,7 @@
   border-radius: 3px;
   background: repeating-linear-gradient(to bottom, #86b598 0 7px, #52836b 7px 8px);
 }
-.subject-math .unit-dot {
+.skin-blocks .unit-dot {
   position: relative;
   display: inline-block;
   flex-shrink: 0;
@@ -685,15 +687,15 @@
   border: 1px solid #a46132;
   border-radius: 50%;
 }
-.subject-math .calculation-guide {
+.skin-blocks .calculation-guide {
   font-size: 13px;
   line-height: 1.8;
   color: var(--ink);
 }
-.subject-math .guide-intro {
+.skin-blocks .guide-intro {
   font-weight: 700;
 }
-.subject-math .blocks-key {
+.skin-blocks .blocks-key {
   display: flex;
   flex-wrap: wrap;
   gap: 9px 22px;
@@ -701,19 +703,19 @@
   font-size: 12px;
   color: #746343;
 }
-.subject-math .blocks-key > span {
+.skin-blocks .blocks-key > span {
   display: inline-flex;
   align-items: center;
   gap: 7px;
 }
-.subject-math .legend-rod {
+.skin-blocks .legend-rod {
   width: 10px;
   height: 25px;
   background: #86b598;
   border: 1px solid #52836b;
   border-radius: 2px;
 }
-.subject-math .calculation-steps {
+.skin-blocks .calculation-steps {
   list-style: none;
   counter-reset: calculation;
   margin: 0;
@@ -721,7 +723,7 @@
   display: grid;
   gap: 16px;
 }
-.subject-math .calculation-steps > li {
+.skin-blocks .calculation-steps > li {
   position: relative;
   counter-increment: calculation;
   padding: 20px 20px 20px 54px;
@@ -730,7 +732,7 @@
   border-radius: 12px;
   min-width: 0;
 }
-.subject-math .calculation-steps > li::before {
+.skin-blocks .calculation-steps > li::before {
   content: counter(calculation);
   position: absolute;
   top: 19px;
@@ -745,33 +747,33 @@
   font-size: 12px;
   font-weight: 800;
 }
-.subject-math .calculation-steps h3 {
+.skin-blocks .calculation-steps h3 {
   font-size: 17px;
   line-height: 1.5;
   margin-bottom: 10px;
 }
-.subject-math .calculation-steps p {
+.skin-blocks .calculation-steps p {
   font-size: 12px;
   line-height: 1.9;
 }
-.subject-math .operand-row {
+.skin-blocks .operand-row {
   display: flex;
   align-items: center;
   gap: 16px;
   margin: 12px 0;
 }
-.subject-math .operand-row > strong {
+.skin-blocks .operand-row > strong {
   min-width: 47px;
   font-size: 22px;
   font-variant-numeric: tabular-nums;
 }
-.subject-math .fact-groups {
+.skin-blocks .fact-groups {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin: 14px 0;
 }
-.subject-math .fact-group {
+.skin-blocks .fact-group {
   display: grid;
   grid-template-columns: repeat(2, 16px);
   justify-content: center;
@@ -784,7 +786,7 @@
   border-radius: 9px;
   background: #f6f8f1;
 }
-.subject-math .fact-group-unknown {
+.skin-blocks .fact-group-unknown {
   display: grid;
   place-items: center;
   width: 16px;
@@ -792,11 +794,11 @@
   color: #84917e;
   font-weight: 800;
 }
-.subject-math .second-operand {
+.skin-blocks .second-operand {
   padding-top: 12px;
   border-top: 1px dashed #d9dece;
 }
-.subject-math .place-value-blocks {
+.skin-blocks .place-value-blocks {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
@@ -804,14 +806,14 @@
   min-width: 0;
   margin: 12px 0;
 }
-.subject-math .place-column {
+.skin-blocks .place-column {
   border: 1px solid #dfe5d6;
   border-radius: 8px;
   background: #f6f8f1;
   padding: 10px;
   min-width: 0;
 }
-.subject-math .place-label {
+.skin-blocks .place-label {
   display: block;
   margin-bottom: 9px;
   color: #65705c;
@@ -820,7 +822,7 @@
   text-transform: uppercase;
   letter-spacing: 1px;
 }
-.subject-math .block-collection {
+.skin-blocks .block-collection {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -828,25 +830,25 @@
   min-height: 80px;
   align-content: flex-start;
 }
-.subject-math .empty-place {
+.skin-blocks .empty-place {
   color: #84917e;
   font-size: 20px;
 }
-.subject-math .block-added {
+.skin-blocks .block-added {
   background-color: #efb75e;
   border-color: #a87326;
 }
-.subject-math .ten-rod.block-added {
+.skin-blocks .ten-rod.block-added {
   background: repeating-linear-gradient(to bottom, #efc47b 0 7px, #a87326 7px 8px);
 }
-.subject-math .block-removed {
+.skin-blocks .block-removed {
   background: #eee5e0;
   border-color: #b7a49a;
 }
-.subject-math .ten-rod.block-removed {
+.skin-blocks .ten-rod.block-removed {
   background: repeating-linear-gradient(to bottom, #eee5e0 0 7px, #b7a49a 7px 8px);
 }
-.subject-math .block-removed::after {
+.skin-blocks .block-removed::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -857,7 +859,7 @@
   border-radius: 2px;
   transform: translateX(-50%) rotate(35deg);
 }
-.subject-math .exchange-diagram {
+.skin-blocks .exchange-diagram {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -869,7 +871,7 @@
   margin: 16px 0;
   color: #84652b;
 }
-.subject-math .exchange-diagram > div {
+.skin-blocks .exchange-diagram > div {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -877,7 +879,7 @@
   font-size: 12px;
   font-weight: 700;
 }
-.subject-math .bundle-of-ten {
+.skin-blocks .bundle-of-ten {
   display: grid;
   grid-template-columns: repeat(5, 16px);
   gap: 7px;
@@ -887,7 +889,7 @@
   background: #fff2cc;
   flex-shrink: 0;
 }
-.subject-math .carry-units {
+.skin-blocks .carry-units {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -895,13 +897,13 @@
   gap: 15px;
   margin-top: 15px;
 }
-.subject-math .loose-units {
+.skin-blocks .loose-units {
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
   max-width: 110px;
 }
-.subject-math .count-prompt {
+.skin-blocks .count-prompt {
   display: flex;
   align-items: flex-start;
   gap: 8px;
@@ -911,22 +913,22 @@
   color: var(--green);
   font-weight: 700;
 }
-.subject-math .count-prompt > svg {
+.skin-blocks .count-prompt > svg {
   margin-top: 3px;
 }
-.subject-math .calculation-steps .zero-remainder {
+.skin-blocks .calculation-steps .zero-remainder {
   color: var(--green);
   font-weight: 700;
 }
-.subject-math .review-calculation .calculation-guide {
+.skin-blocks .review-calculation .calculation-guide {
   margin-top: 10px;
 }
-.subject-math .answer-grid {
+.skin-blocks .answer-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
-.subject-math .answer-option {
+.skin-blocks .answer-option {
   position: relative;
   display: flex;
   align-items: center;
@@ -943,11 +945,11 @@
     border-color 0.15s,
     background 0.15s;
 }
-.subject-math .answer-option:not(:disabled):hover {
+.skin-blocks .answer-option:not(:disabled):hover {
   border-color: #6a9c7e;
   background: #f1f6ed;
 }
-.subject-math .option-number {
+.skin-blocks .option-number {
   position: absolute;
   top: 8px;
   left: 11px;
@@ -956,29 +958,29 @@
   font-size: 11px;
   font-weight: 500;
 }
-.subject-math .answer-correct {
+.skin-blocks .answer-correct {
   border-color: #3c8760;
   background: #eaf5e9;
   color: #246144;
 }
-.subject-math .answer-wrong {
+.skin-blocks .answer-wrong {
   border-color: #cf896e;
   background: #fff0e8;
   color: #945039;
 }
-.subject-math .answer-muted {
+.skin-blocks .answer-muted {
   opacity: 0.5;
 }
-.subject-math .answer-indicator {
+.skin-blocks .answer-indicator {
   position: absolute;
   top: 8px;
   right: 8px;
 }
-.subject-math .feedback-space {
+.skin-blocks .feedback-space {
   min-height: 150px;
   padding: 22px 0 30px;
 }
-.subject-math .game-reassurance {
+.skin-blocks .game-reassurance {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -988,7 +990,7 @@
   color: var(--muted);
   text-align: center;
 }
-.subject-math .answer-feedback {
+.skin-blocks .answer-feedback {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -996,49 +998,49 @@
   padding: 20px;
   border-radius: 10px;
 }
-.subject-math .feedback-correct {
+.skin-blocks .feedback-correct {
   background: #ecf4e8;
 }
-.subject-math .feedback-wrong {
+.skin-blocks .feedback-wrong {
   background: #fff1e8;
 }
-.subject-math .answer-feedback strong {
+.skin-blocks .answer-feedback strong {
   font-size: 14px;
 }
-.subject-math .answer-feedback p {
+.skin-blocks .answer-feedback p {
   font-size: 12px;
   line-height: 1.9;
   margin-top: 6px;
 }
-.subject-math .answer-feedback .feedback-equation {
+.skin-blocks .answer-feedback .feedback-equation {
   font-size: 21px;
   font-weight: 800;
 }
-.subject-math .answer-feedback .button {
+.skin-blocks .answer-feedback .button {
   flex-shrink: 0;
 }
-.subject-math .ready-state {
+.skin-blocks .ready-state {
   max-width: 500px;
   text-align: center;
   margin: 25px auto 50px;
 }
-.subject-math .ready-state .game-art {
+.skin-blocks .ready-state .game-art {
   border-radius: 15px;
   margin-bottom: 26px;
 }
-.subject-math .ready-state h1 {
+.skin-blocks .ready-state h1 {
   font-size: 34px;
   margin: 8px 0;
 }
-.subject-math .ready-state > p {
+.skin-blocks .ready-state > p {
   color: var(--muted);
   line-height: 1.8;
 }
-.subject-math .result-celebration {
+.skin-blocks .result-celebration {
   text-align: center;
   padding: 24px 0 35px;
 }
-.subject-math .trophy-art {
+.skin-blocks .trophy-art {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1046,18 +1048,18 @@
   color: #c29336;
   margin-bottom: 19px;
 }
-.subject-math .trophy-art > svg:first-child {
+.skin-blocks .trophy-art > svg:first-child {
   transform: rotate(-15deg);
 }
-.subject-math .result-celebration h1 {
+.skin-blocks .result-celebration h1 {
   font-size: 34px;
   margin: 10px 0;
 }
-.subject-math .result-celebration > p {
+.skin-blocks .result-celebration > p {
   color: var(--muted);
   line-height: 1.8;
 }
-.subject-math .score-line {
+.skin-blocks .score-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1065,48 +1067,48 @@
   gap: 27px;
   margin-top: 23px;
 }
-.subject-math .score-line > span {
+.skin-blocks .score-line > span {
   display: flex;
   align-items: center;
   gap: 7px;
   font-size: 12px;
 }
-.subject-math .score-line svg {
+.skin-blocks .score-line svg {
   color: var(--green);
 }
-.subject-math .score-line strong {
+.skin-blocks .score-line strong {
   font-size: 20px;
 }
-.subject-math .review-heading {
+.skin-blocks .review-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
   margin-bottom: 18px;
 }
-.subject-math .review-heading h2 {
+.skin-blocks .review-heading h2 {
   font-size: 23px;
 }
-.subject-math .review-list {
+.skin-blocks .review-list {
   border: 1px solid var(--line);
   border-radius: 11px;
   background: white;
   overflow: hidden;
 }
-.subject-math .review-row {
+.skin-blocks .review-row {
   display: flex;
   align-items: center;
   gap: 18px;
   padding: 20px;
   border-bottom: 1px solid var(--line);
 }
-.subject-math .review-row:last-child {
+.skin-blocks .review-row:last-child {
   border-bottom: 0;
 }
-.subject-math .review-row:has(details[open]) {
+.skin-blocks .review-row:has(details[open]) {
   align-items: flex-start;
 }
-.subject-math .review-icon {
+.skin-blocks .review-icon {
   display: grid;
   place-items: center;
   width: 40px;
@@ -1114,53 +1116,53 @@
   border-radius: 50%;
   flex-shrink: 0;
 }
-.subject-math .is-correct {
+.skin-blocks .is-correct {
   color: #39714e;
   background: #edf5e8;
 }
-.subject-math .is-wrong {
+.skin-blocks .is-wrong {
   color: #a36240;
   background: #fff0e6;
 }
-.subject-math .review-calculation {
+.skin-blocks .review-calculation {
   flex: 1;
   min-width: 0;
 }
-.subject-math .review-calculation > strong {
+.skin-blocks .review-calculation > strong {
   display: block;
   font-size: 20px;
   font-variant-numeric: tabular-nums;
 }
-.subject-math .review-calculation > span {
+.skin-blocks .review-calculation > span {
   display: block;
   color: #945039;
   font-size: 12px;
   margin-top: 5px;
 }
-.subject-math .review-calculation details {
+.skin-blocks .review-calculation details {
   font-size: 12px;
   color: var(--muted);
   margin-top: 6px;
   line-height: 1.9;
 }
-.subject-math .review-calculation summary {
+.skin-blocks .review-calculation summary {
   display: flex;
   align-items: center;
   min-height: 44px;
   cursor: pointer;
   color: var(--green);
 }
-.subject-math .review-calculation summary::before {
+.skin-blocks .review-calculation summary::before {
   content: "+";
   margin-right: 7px;
 }
-.subject-math .review-calculation details[open] summary::before {
+.skin-blocks .review-calculation details[open] summary::before {
   content: "\2212";
 }
-.subject-math .review-calculation details p {
+.skin-blocks .review-calculation details p {
   padding-bottom: 8px;
 }
-.subject-math .nothing-to-review {
+.skin-blocks .nothing-to-review {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1169,14 +1171,14 @@
   line-height: 1.8;
   color: var(--green);
 }
-.subject-math .result-actions {
+.skin-blocks .result-actions {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
   margin: 24px 0 40px;
 }
-.subject-math .empty-state {
+.skin-blocks .empty-state {
   min-height: calc(100svh - 166px);
   display: flex;
   flex-direction: column;
@@ -1186,280 +1188,280 @@
   gap: 22px;
   padding-block: 40px;
 }
-.subject-math .empty-state > svg {
+.skin-blocks .empty-state > svg {
   color: #71965b;
 }
-.subject-math .empty-state h1 {
+.skin-blocks .empty-state h1 {
   font-size: 32px;
 }
-.subject-math .empty-state p {
+.skin-blocks .empty-state p {
   line-height: 1.9;
   color: var(--muted);
 }
 @media (min-width: 1500px) {
-  .subject-math .dashboard {
+  .skin-blocks .dashboard {
     padding-top: 60px;
   }
-  .subject-math .welcome {
+  .skin-blocks .welcome {
     padding-bottom: 50px;
   }
 }
 @media (max-width: 900px) {
-  .subject-math .header-inner {
+  .skin-blocks .header-inner {
     gap: 30px;
   }
-  .subject-math .header-note,
-  .subject-math .small-note {
+  .skin-blocks .header-note,
+  .skin-blocks .small-note {
     display: none;
   }
-  .subject-math .welcome {
+  .skin-blocks .welcome {
     padding-right: 0;
   }
-  .subject-math .welcome h1 {
+  .skin-blocks .welcome h1 {
     font-size: 43px;
   }
-  .subject-math .welcome-art {
+  .skin-blocks .welcome-art {
     transform: scale(0.85);
     transform-origin: right center;
     width: 260px;
   }
-  .subject-math .surprise-section {
+  .skin-blocks .surprise-section {
     padding: 22px;
     gap: 16px;
     flex-wrap: wrap;
   }
-  .subject-math .surprise-section .button {
+  .skin-blocks .surprise-section .button {
     margin-left: auto;
   }
 }
 @media (max-width: 600px) {
-  .subject-math .header-inner {
+  .skin-blocks .header-inner {
     gap: 18px;
   }
-  .subject-math .brand {
+  .skin-blocks .brand {
     font-size: 24px;
     gap: 7px;
   }
-  .subject-math .brand-mark {
+  .skin-blocks .brand-mark {
     width: 33px;
     height: 36px;
   }
-  .subject-math .nav-home span {
+  .skin-blocks .nav-home span {
     display: none;
   }
-  .subject-math .nav-home {
+  .skin-blocks .nav-home {
     justify-content: center;
     min-width: 44px;
   }
-  .subject-math .header-right {
+  .skin-blocks .header-right {
     gap: 0;
   }
-  .subject-math .dashboard {
+  .skin-blocks .dashboard {
     padding-top: 29px;
   }
-  .subject-math .welcome {
+  .skin-blocks .welcome {
     min-height: auto;
     padding-bottom: 30px;
   }
-  .subject-math .welcome h1 {
+  .skin-blocks .welcome h1 {
     font-size: 38px;
   }
-  .subject-math .welcome p {
+  .skin-blocks .welcome p {
     font-size: 12px;
     max-width: 260px;
     margin-top: 15px;
   }
-  .subject-math .welcome-art {
+  .skin-blocks .welcome-art {
     display: none;
   }
-  .subject-math .hello-flower {
+  .skin-blocks .hello-flower {
     width: 28px;
     height: 28px;
     margin-left: 10px;
   }
-  .subject-math .eyebrow {
+  .skin-blocks .eyebrow {
     font-size: 11px;
     letter-spacing: 0.7px;
   }
-  .subject-math .section-heading h2 {
+  .skin-blocks .section-heading h2 {
     font-size: 24px;
   }
-  .subject-math .games-grid {
+  .skin-blocks .games-grid {
     grid-template-columns: 1fr;
     gap: 20px;
   }
-  .subject-math .game-art {
+  .skin-blocks .game-art {
     height: 185px;
   }
-  .subject-math .game-card-body {
+  .skin-blocks .game-card-body {
     padding: 20px 22px;
   }
-  .subject-math .game-card h3 {
+  .skin-blocks .game-card h3 {
     font-size: 24px;
   }
-  .subject-math .surprise-section {
+  .skin-blocks .surprise-section {
     padding: 22px 18px;
     gap: 14px;
   }
-  .subject-math .surprise-section > div {
+  .skin-blocks .surprise-section > div {
     flex: 1;
     min-width: 0;
   }
-  .subject-math .surprise-section h2 {
+  .skin-blocks .surprise-section h2 {
     font-size: 18px;
     line-height: 1.35;
   }
-  .subject-math .surprise-section .button {
+  .skin-blocks .surprise-section .button {
     margin: 4px 0 0;
     width: 100%;
   }
-  .subject-math .encouragement {
+  .skin-blocks .encouragement {
     font-size: 12px;
     gap: 8px;
   }
-  .subject-math .site-footer {
+  .skin-blocks .site-footer {
     flex-direction: column;
     justify-content: center;
     gap: 13px;
     padding-block: 20px;
   }
-  .subject-math .game-page,
-  .subject-math .results-page {
+  .skin-blocks .game-page,
+  .skin-blocks .results-page {
     padding-top: 16px;
   }
-  .subject-math .toolbar-title {
+  .skin-blocks .toolbar-title {
     font-size: 12px;
   }
-  .subject-math .toolbar-title > span {
+  .skin-blocks .toolbar-title > span {
     display: block;
     font-size: 12px;
     margin-top: 3px;
   }
-  .subject-math .back-link {
+  .skin-blocks .back-link {
     font-size: 12px;
     gap: 5px;
   }
-  .subject-math .game-toolbar {
+  .skin-blocks .game-toolbar {
     gap: 8px;
   }
-  .subject-math .round-counter {
+  .skin-blocks .round-counter {
     font-size: 12px;
     white-space: nowrap;
   }
-  .subject-math .question-heading {
+  .skin-blocks .question-heading {
     margin-top: 24px;
   }
-  .subject-math .question-heading h1 {
+  .skin-blocks .question-heading h1 {
     font-size: 29px;
   }
-  .subject-math .question-stage {
+  .skin-blocks .question-stage {
     min-height: 190px;
   }
-  .subject-math .equation {
+  .skin-blocks .equation {
     font-size: clamp(30px, 8vw, 48px);
   }
-  .subject-math .answer-grid {
+  .skin-blocks .answer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
-  .subject-math .answer-option {
+  .skin-blocks .answer-option {
     min-height: 88px;
     font-size: 30px;
   }
-  .subject-math .answer-feedback {
+  .skin-blocks .answer-feedback {
     flex-direction: column;
     align-items: stretch;
     gap: 17px;
   }
-  .subject-math .game-reassurance {
+  .skin-blocks .game-reassurance {
     font-size: 12px;
   }
-  .subject-math .math-help {
+  .skin-blocks .math-help {
     padding: 17px 12px;
   }
-  .subject-math .calculation-steps > li {
+  .skin-blocks .calculation-steps > li {
     padding: 17px 12px;
   }
-  .subject-math .calculation-steps > li::before {
+  .skin-blocks .calculation-steps > li::before {
     top: 16px;
     left: 12px;
   }
-  .subject-math .calculation-steps h3 {
+  .skin-blocks .calculation-steps h3 {
     padding-left: 35px;
     min-height: 26px;
     font-size: 16px;
   }
-  .subject-math .operand-row {
+  .skin-blocks .operand-row {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
   }
-  .subject-math .operand-row > strong {
+  .skin-blocks .operand-row > strong {
     font-size: 19px;
   }
-  .subject-math .place-value-blocks {
+  .skin-blocks .place-value-blocks {
     gap: 8px;
   }
-  .subject-math .place-column {
+  .skin-blocks .place-column {
     padding: 8px;
   }
-  .subject-math .block-collection {
+  .skin-blocks .block-collection {
     gap: 7px;
   }
-  .subject-math .exchange-diagram {
+  .skin-blocks .exchange-diagram {
     gap: 12px;
   }
-  .subject-math .review-row:has(.calculation-guide) .review-calculation {
+  .skin-blocks .review-row:has(.calculation-guide) .review-calculation {
     flex-basis: calc(100% - 42px);
   }
-  .subject-math .review-calculation .calculation-guide {
+  .skin-blocks .review-calculation .calculation-guide {
     margin-left: -42px;
   }
-  .subject-math .result-celebration h1 {
+  .skin-blocks .result-celebration h1 {
     font-size: 29px;
   }
-  .subject-math .result-celebration > p {
+  .skin-blocks .result-celebration > p {
     font-size: 12px;
   }
-  .subject-math .score-line {
+  .skin-blocks .score-line {
     gap: 15px;
   }
-  .subject-math .score-line > span {
+  .skin-blocks .score-line > span {
     font-size: 12px;
   }
-  .subject-math .review-heading {
+  .skin-blocks .review-heading {
     flex-direction: column;
     align-items: flex-start;
   }
-  .subject-math .review-row {
+  .skin-blocks .review-row {
     padding: 15px 12px;
     gap: 10px;
     flex-wrap: wrap;
   }
-  .subject-math .review-icon {
+  .skin-blocks .review-icon {
     width: 32px;
     height: 32px;
   }
-  .subject-math .review-calculation > strong {
+  .skin-blocks .review-calculation > strong {
     font-size: 18px;
   }
-  .subject-math .review-row > .button {
+  .skin-blocks .review-row > .button {
     margin-left: 42px;
   }
-  .subject-math .result-actions {
+  .skin-blocks .result-actions {
     flex-direction: column;
   }
-  .subject-math .result-actions > * {
+  .skin-blocks .result-actions > * {
     width: 100%;
   }
-  .subject-math .ready-state h1 {
+  .skin-blocks .ready-state h1 {
     font-size: 30px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .subject-math *,
-  .subject-math *::before,
-  .subject-math *::after {
+  .skin-blocks *,
+  .skin-blocks *::before,
+  .skin-blocks *::after {
     transition: none !important;
     animation: none !important;
   }

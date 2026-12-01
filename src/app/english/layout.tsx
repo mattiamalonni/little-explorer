@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function EnglishLayout({ children }: LayoutProps<"/english">) {
   return (
-    <div className="subject subject-language subject-english">
+    <div className="subject skin-storybook subject-english">
       <AppShell>{children}</AppShell>
     </div>
   );

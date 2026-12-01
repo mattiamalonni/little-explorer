@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function GeographyLayout({ children }: LayoutProps<"/geography">) {
   return (
-    <div className="subject subject-language subject-geography">
+    <div className="subject skin-storybook subject-geography">
       <AppShell>{children}</AppShell>
     </div>
   );

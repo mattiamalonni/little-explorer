@@ -39,6 +39,7 @@ import { wordAudioPath } from "@/features/english/lib/audio";
 import { ProgressBanner } from "@/features/gamification/components/progress-banner";
 import { RoundRewards } from "@/features/gamification/components/round-rewards";
 import { GameCard } from "@/features/gamification/components/game-card";
+import { WorldGreeting } from "@/features/gamification/components/greeting";
 import { GameSetup } from "@/features/gamification/components/game-setup";
 import { LEVEL_OPTIONS } from "@/features/gamification/lib/levels";
 import { useRoundReward } from "@/features/gamification/components/use-round-reward";
@@ -72,7 +73,18 @@ function usePlay() {
   return context;
 }
 
-export function Illustration({ asset, className = "", alt = "" }: { asset: string; className?: string; alt?: string }) {
+export function Illustration({
+  asset,
+  className = "",
+  alt = "",
+  important = false,
+}: {
+  asset: string;
+  className?: string;
+  alt?: string;
+  /** L'immagine principale della pagina: il browser la scarica per prima. */
+  important?: boolean;
+}) {
   return (
     <Image
       className={`illustration ${className}`}
@@ -80,6 +92,7 @@ export function Illustration({ asset, className = "", alt = "" }: { asset: strin
       alt={alt}
       width={160}
       height={160}
+      fetchPriority={important ? "high" : undefined}
       unoptimized
     />
   );
@@ -414,19 +427,16 @@ export function Dashboard() {
             </span>{" "}
             UN PICCOLO MONDO DA SCOPRIRE
           </span>
-          <h1 id="welcome-title">
-            Hello, piccolo
-            <br />
-            <span>esploratore!</span>
+          <WorldGreeting hello="Hello">
             <span className="hello-star" aria-hidden="true">
               <Flower2 />
             </span>
-          </h1>
+          </WorldGreeting>
           <p>Una nuova avventura inizia con una parola.</p>
         </div>
         <div className="welcome-art" aria-hidden="true">
           <span className="welcome-bubble">Oh, hello!</span>
-          <Illustration asset="rocket" className="welcome-rocket" />
+          <Illustration asset="rocket" className="welcome-rocket" important />
           <span className="welcome-letter letter-a">a</span>
           <span className="welcome-letter letter-b">b</span>
           <span className="welcome-letter letter-c">c</span>

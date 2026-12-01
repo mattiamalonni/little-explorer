@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { ArrowRight, Clock3, Compass, Dices } from "lucide-react";
 import { useGamification } from "@/features/gamification/components/gamification-context";
+import { AUTO_START_PARAM } from "@/features/gamification/components/game-setup";
+import { displayName } from "@/features/gamification/components/greeting";
 import type { World } from "@/features/gamification/lib/progress";
 
 export type HubGameEntry = {
@@ -13,12 +15,6 @@ export type HubGameEntry = {
 
 /** I giochi di tutti i mondi, per chiave `mondo:gioco` come in `progress.games`. */
 export type HubCatalog = Readonly<Record<string, HubGameEntry>>;
-
-function displayName(name: string | undefined): string | null {
-  const trimmed = name?.trim();
-  if (!trimmed) return null;
-  return trimmed.charAt(0).toLocaleUpperCase("it") + trimmed.slice(1);
-}
 
 export function HubGreeting() {
   const { user } = useGamification();
@@ -92,10 +88,10 @@ export function HubContinue({ catalog }: { catalog: HubCatalog }) {
       <div>
         <span className="hub-cta-kicker">Riprendi da dove eri rimasto · {last.worldLabel}</span>
         <h2 id="hub-continue-title">{last.title}</h2>
-        <p>Un&apos;altra partita? Le stelle ti aspettano.</p>
+        <p>Si riparte con le stesse impostazioni dell&apos;ultima volta.</p>
       </div>
-      <Link className="hub-button" href={last.href}>
-        Continua <ArrowRight size={17} />
+      <Link className="hub-button" href={`${last.href}?${AUTO_START_PARAM}=1`}>
+        Gioca subito <ArrowRight size={17} />
       </Link>
     </section>
   );

@@ -144,13 +144,15 @@ Restano specifici di ogni mondo i dati, le illustrazioni, il layout delle domand
 
 Le app originali usavano nomi di classe uguali (`.game-card`, `.dashboard`, `.question-stage`…). Per conviverle senza conflitti:
 
-- `language.css` è scritto tutto sotto `.subject-language`.
-- `math.css` è scritto tutto sotto `.subject-math`.
-- Il layout di English applica `subject-language subject-english`, quello di Italiano `subject-language subject-italian`, quello di Math `subject-math`.
-- Little Geografia riusa il layout di Italiano applicando `subject-language subject-geography`; `geography.css` aggiunge colori, rosa dei venti, cartina d'Italia, schema del fiume e mappa a quadretti.
-- Little Orologio e Little Logica riusano il layout di Math applicando `subject-math subject-time` e `subject-math subject-logic`; i file `time.css` e `logic.css` contengono solo override e i pezzi specifici (quadrante, forme, colori).
+I mondi si dividono in due aspetti ("skin"), che non dipendono dalla materia:
 
-Quando si modifica uno stile condiviso, mantenere il prefisso `.subject-language` o `.subject-math`. Le differenze di un solo mondo vanno aggiunte come override mirati, ad esempio `.subject-language.subject-english .welcome-letter` o `.subject-math.subject-time .hero-clock`.
+- `skin-storybook`: illustrazioni e adesivi (English, Italiano, Geografia). `language.css` è scritto tutto sotto `.skin-storybook`.
+- `skin-blocks`: tessere e blocchi colorati (Math, Orologio, Logica). `math.css` è scritto tutto sotto `.skin-blocks`.
+- Il layout di English applica `skin-storybook subject-english`, quello di Italiano `skin-storybook subject-italian`, quello di Math `skin-blocks`.
+- Little Geografia riusa il layout di Italiano applicando `skin-storybook subject-geography`; `geography.css` aggiunge colori, rosa dei venti, cartina d'Italia, schema del fiume e mappa a quadretti.
+- Little Orologio e Little Logica riusano il layout di Math applicando `skin-blocks subject-time` e `skin-blocks subject-logic`; i file `time.css` e `logic.css` contengono solo override e i pezzi specifici (quadrante, forme, colori).
+
+Quando si modifica uno stile condiviso, mantenere il prefisso `.skin-storybook` o `.skin-blocks`. Le differenze di un solo mondo vanno aggiunte come override mirati, ad esempio `.skin-storybook.subject-english .welcome-letter` o `.skin-blocks.subject-time .hero-clock`.
 
 ## Stelle e traguardi
 

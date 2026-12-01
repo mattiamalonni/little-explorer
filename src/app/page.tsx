@@ -95,7 +95,7 @@ function WorldArt({ id }: { id: (typeof worlds)[number]["id"] }) {
   if (id === "english") {
     return (
       <div className="hub-world-art" aria-hidden="true">
-        <Image className="art-lion" src="/illustrations/lion.svg" alt="" width={104} height={104} unoptimized />
+        <Image className="art-lion" src="/illustrations/lion.svg" alt="" width={104} height={104} loading="eager" unoptimized />
         <span className="hub-world-glyph">Aa</span>
         <Image className="art-book" src="/illustrations/book.svg" alt="" width={73} height={73} unoptimized />
         <span className="hub-world-sticker">hello, explorer!</span>
@@ -122,7 +122,7 @@ function WorldArt({ id }: { id: (typeof worlds)[number]["id"] }) {
   if (id === "italian") {
     return (
       <div className="hub-world-art" aria-hidden="true">
-        <Image className="art-spider" src="/illustrations/spider.svg" alt="" width={92} height={92} unoptimized />
+        <Image className="art-spider" src="/illustrations/spider.svg" alt="" width={92} height={92} loading="eager" unoptimized />
         <span className="hub-world-glyph">gn</span>
         <span className="hub-world-glyph glyph-two">gl</span>
         <Image className="art-mountain" src="/illustrations/mountain.svg" alt="" width={82} height={82} unoptimized />
@@ -201,7 +201,15 @@ export default function HubPage() {
           <div className="hub-hero-art" aria-hidden="true">
             <span className="hub-orbit" />
             <span className="hub-bubble">Pronto a esplorare?</span>
-            <Image className="hub-rocket" src="/illustrations/rocket.svg" alt="" width={172} height={172} unoptimized />
+            <Image
+              className="hub-rocket"
+              src="/illustrations/rocket.svg"
+              alt=""
+              width={172}
+              height={172}
+              fetchPriority="high"
+              unoptimized
+            />
             <span className="hub-tile hub-tile-a">A</span>
             <span className="hub-tile hub-tile-b">1</span>
             <span className="hub-tile hub-tile-c">gn</span>

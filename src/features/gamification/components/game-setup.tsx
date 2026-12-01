@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Check, ChevronDown, ListChecks, Minus, Plus, SlidersHorizontal } from "lucide-react";
 import { useGamification } from "@/features/gamification/components/gamification-context";
 import { MAX_ROUND_LENGTH, settingFor, type GameSetting } from "@/features/gamification/lib/game-settings";
@@ -92,6 +92,9 @@ type Props = {
 };
 
 const MIN_ITEMS = 4;
+
+/** Il parametro che fa partire subito la partita con le impostazioni salvate. */
+export const AUTO_START_PARAM = "subito";
 
 function clampRoundLength(length: number, available: number): number {
   if (available < MIN_ITEMS) return Math.max(MIN_ITEMS, length);
@@ -317,6 +320,20 @@ export function GameSetup({
 
   const customId = `setup-custom-${world}-${gameId}`;
   const selectionSummary = selected.length === items.length ? `Tutto (${items.length})` : `${selected.length} su ${items.length}`;
+
+  // `?subito=1` (il "Continua" della home) parte con le impostazioni salvate, senza fermarsi qui.
+  // Il parametro viene tolto subito, così tornare indietro o ricaricare non riavvia la partita.
+  const autoStartChecked = useRef(false);
+  useEffect(() => {
+    if (autoStartChecked.current) return;
+    autoStartChecked.current = true;
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has(AUTO_START_PARAM)) return;
+    params.delete(AUTO_START_PARAM);
+    const query = params.toString();
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+    if (enoughItems) start();
+  });
 
   return (
     <div className="game-setup">

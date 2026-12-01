@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function LogicLayout({ children }: LayoutProps<"/logic">) {
   return (
-    <div className="subject subject-math subject-logic">
+    <div className="subject skin-blocks subject-logic">
       <AppShell>{children}</AppShell>
     </div>
   );
