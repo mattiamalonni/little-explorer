@@ -744,12 +744,17 @@
 /* Pre-game setup: scelte delle voci e della lunghezza --------------------- */
 
 .game-setup {
-  margin: 0 auto;
+  margin: 24px auto 0;
+  padding: 24px 24px 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 30px -22px #28433733;
   text-align: left;
 }
 .game-setup .game-setup-intro {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin-bottom: 14px;
   text-align: center;
 }
@@ -765,7 +770,7 @@
   margin-bottom: 9px;
   padding: 0;
   color: var(--ink);
-  font: 800 13px var(--font-nunito);
+  font: 800 15px var(--font-nunito);
 }
 .game-setup-selection-head {
   display: flex;
@@ -774,7 +779,7 @@
   gap: 10px;
   margin-bottom: 7px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .game-setup-selection-head strong {
   color: var(--ink);
@@ -788,7 +793,7 @@
   padding: 3px 5px;
   background: none;
   color: #6c8f58;
-  font: 800 11px var(--font-nunito);
+  font: 800 12px var(--font-nunito);
   cursor: pointer;
 }
 .game-setup-selection-actions button:disabled {
@@ -802,7 +807,7 @@
   display: block;
   margin-bottom: 6px;
   color: var(--muted);
-  font: 800 11px var(--font-nunito);
+  font: 800 12px var(--font-nunito);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -1105,7 +1110,7 @@
 .game-setup-stepper-value span {
   margin-top: 3px;
   color: var(--muted);
-  font: 700 11px var(--font-nunito);
+  font: 700 12px var(--font-nunito);
 }
 .game-setup-stepper-shortcuts {
   display: flex;
@@ -1156,14 +1161,18 @@
 .game-setup .game-setup-fieldset .game-setup-warning {
   margin-top: 8px;
   color: var(--muted);
-  font-size: 11px;
-  line-height: 1.7;
+  font-size: 13px;
+  line-height: 1.6;
 }
 .game-setup .game-setup-fieldset .game-setup-warning {
   color: #a3583f;
 }
-.game-setup-start {
-  margin-top: 4px;
+.subject .game-setup .game-setup-start {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 6px;
+  justify-content: center;
+  font-size: 16px;
 }
 
 @media (max-width: 960px) {
@@ -1181,6 +1190,10 @@
   }
 }
 @media (max-width: 760px) {
+  .game-setup {
+    padding: 18px 16px 16px;
+    border-radius: 16px;
+  }
   .gami-overlay {
     padding: 12px;
   }

@@ -400,7 +400,7 @@
 }
 .subject-math .category-label {
   color: #a46240;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .subject-math .label-subtraction {
@@ -430,8 +430,8 @@
 }
 .subject-math .game-card p {
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.8;
+  font-size: 14px;
+  line-height: 1.6;
 }
 .subject-math .game-card-bottom {
   display: flex;
@@ -444,7 +444,7 @@
   align-items: center;
   gap: 7px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .subject-math .play-arrow {
   display: grid;
@@ -503,8 +503,8 @@
   gap: 9px;
   border: 1px solid transparent;
   border-radius: 7px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 800;
   line-height: 1.5;
   transition: background 0.18s;
 }

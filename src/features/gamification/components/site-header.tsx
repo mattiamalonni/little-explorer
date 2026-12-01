@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Sprout, Volume2, VolumeX } from "lucide-react";
@@ -25,6 +26,18 @@ export function SiteHeader() {
   const pathname = usePathname();
   const { sound, toggleSound } = useSound();
   const showSound = audioWorlds.some((href) => isActive(pathname, href));
+  const navRef = useRef<HTMLElement>(null);
+
+  // Su schermi stretti la nav scorre in orizzontale: porta in vista il mondo attivo
+  // agendo solo su scrollLeft, senza spostare la pagina in verticale.
+  useEffect(() => {
+    const nav = navRef.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !active || nav.scrollWidth <= nav.clientWidth) return;
+    const navBox = nav.getBoundingClientRect();
+    const activeBox = active.getBoundingClientRect();
+    nav.scrollLeft += activeBox.left - navBox.left - (navBox.width - activeBox.width) / 2;
+  }, [pathname]);
 
   return (
     <>
@@ -43,7 +56,7 @@ export function SiteHeader() {
             </span>
           </Link>
           <div className="app-header-tools">
-            <nav className="app-nav" aria-label="I sei mondi">
+            <nav ref={navRef} className="app-nav" aria-label="I sei mondi">
               {worlds.map((world) => (
                 <Link key={world.href} href={world.href} aria-current={isActive(pathname, world.href) ? "page" : undefined}>
                   {world.label}

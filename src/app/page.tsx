@@ -173,7 +173,7 @@ export default function HubPage() {
                 <BookOpen size={15} /> {totalGames} giochi
               </span>
               <span>
-                <Heart size={15} /> Il tuo account
+                <Heart size={15} /> Progressi salvati
               </span>
               <span>
                 <Clock3 size={15} /> Al tuo ritmo

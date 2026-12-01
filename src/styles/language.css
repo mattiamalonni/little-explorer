@@ -770,7 +770,7 @@
 }
 .subject-language .category-label {
   color: #b8775c;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 .subject-language .card-gn .category-label {
@@ -816,17 +816,14 @@
   color: #3f7f8a;
 }
 .subject-language .game-card h3 {
-  font-size: 19px;
+  font-size: 21px;
   line-height: 1.22;
-  margin: 8px 0 9px;
-  min-height: 47px;
-  max-width: 200px;
+  margin: 8px 0 8px;
 }
 .subject-language .game-card p {
-  font-size: 11px;
-  line-height: 1.8;
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--muted);
-  max-width: 200px;
 }
 .subject-language .game-card-bottom {
   display: flex;
@@ -840,7 +837,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
   color: #626b62;
   white-space: nowrap;
 }
@@ -911,8 +908,8 @@
   gap: 10px;
   border: 1px solid transparent;
   border-radius: 6px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 800;
   line-height: 1.5;
   transition:
     background 0.18s,
@@ -1866,7 +1863,7 @@
   }
   .subject-language .game-card-bottom > span:first-child {
     gap: 3px;
-    font-size: 8px;
+    font-size: 11px;
   }
   .subject-language .play-arrow {
     width: 29px;
@@ -1891,10 +1888,10 @@
   }
   .subject-language .game-card p {
     max-width: none;
-    font-size: 12px;
+    font-size: 14px;
   }
   .subject-language .game-card-bottom > span:first-child {
-    font-size: 10px;
+    font-size: 12px;
     gap: 5px;
   }
   .subject-language .game-card-bottom {
@@ -2094,24 +2091,28 @@
     margin-block: 8px;
   }
   .subject-language .game-card p {
-    font-size: 10px;
-    line-height: 1.7;
+    font-size: 13px;
+    line-height: 1.5;
   }
   .subject-language .game-card-bottom {
     padding-top: 14px;
     gap: 3px;
   }
   .subject-language .game-card-bottom > span:first-child {
-    font-size: 8px;
+    font-size: 11px;
     gap: 3px;
   }
   .subject-language .game-card-bottom .meta-dot,
   .subject-language .game-card-bottom > span:first-child svg {
     display: none;
   }
+  /* Nelle card affiancate su telefono la nota "domande a scelta" andrebbe a capo
+     su tre righe: resta solo la freccia, il resto è già nel titolo. */
   .subject-language .game-card-bottom > span:first-child {
-    max-width: 84px;
-    white-space: normal;
+    display: none;
+  }
+  .subject-language .game-card-bottom {
+    justify-content: flex-end;
   }
   .subject-language .play-arrow {
     width: 27px;
@@ -2520,7 +2521,7 @@
     font-size: 17px;
   }
   .subject-language .game-card p {
-    font-size: 9px;
+    font-size: 12px;
   }
   .subject-language .game-art {
     height: 140px;
