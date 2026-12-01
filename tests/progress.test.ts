@@ -65,6 +65,14 @@ test("il mondo del round è quello corretto e i giochi restano unici", () => {
   assert.equal(second.correct.math, 8);
 });
 
+test("rigiocare un gioco lo sposta in fondo: l'ultimo è il più recente", () => {
+  const first = applyRound(createDefaultProgress(), input({ world: "math", gameId: "addition" })).progress;
+  const second = applyRound(first, input({ roundId: "r2" })).progress;
+  const third = applyRound(second, input({ roundId: "r3", world: "math", gameId: "addition" })).progress;
+  assert.deepEqual(second.games, ["math:addition", "english:colors"]);
+  assert.deepEqual(third.games, ["english:colors", "math:addition"]);
+});
+
 test("serie di giorni: consecutivi++, stesso giorno invariato, salto azzera", () => {
   const first = applyRound(createDefaultProgress(), input(), "2026-01-01").progress;
   assert.equal(first.streak, 1);

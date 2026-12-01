@@ -45,6 +45,7 @@ import {
 } from "@/features/time/data/games";
 import { ProgressBanner } from "@/features/gamification/components/progress-banner";
 import { RoundRewards } from "@/features/gamification/components/round-rewards";
+import { GameCard } from "@/features/gamification/components/game-card";
 import { GameSetup } from "@/features/gamification/components/game-setup";
 import { useRoundReward } from "@/features/gamification/components/use-round-reward";
 import { ProgressTrack } from "@/features/gamification/components/progress-track";
@@ -218,22 +219,17 @@ export function Dashboard() {
         </div>
         <div className="games-grid">
           {games.map((game) => (
-            <Link key={game.id} className="game-card" href={`/time/play/${game.id}`}>
-              <GameArt game={game} />
-              <div className="game-card-body">
-                <span className={`category-label label-${game.id}`}>{game.subtitle}</span>
-                <h3>{game.title}</h3>
-                <p>{game.description}</p>
-                <div className="game-card-bottom">
-                  <span>
-                    <Clock3 size={15} /> Domande a scelta <span>/</span> al tuo ritmo
-                  </span>
-                  <span className="play-arrow">
-                    <ArrowRight size={20} />
-                  </span>
-                </div>
-              </div>
-            </Link>
+            <GameCard
+              key={game.id}
+              href={`/time/play/${game.id}`}
+              art={<GameArt game={game} />}
+              label={game.subtitle}
+              labelClassName={`label-${game.id}`}
+              title={game.title}
+              description={game.description}
+              metaIcon={<Clock3 size={15} />}
+              meta="Domande a scelta"
+            />
           ))}
         </div>
       </section>
@@ -571,6 +567,30 @@ export function Results({ game }: { game: Game }) {
         </div>
       </section>
       {round.review ? <ReviewGarden score={score} total={total} /> : <RoundRewards reward={reward} />}
+      <div className="result-actions">
+        {reviewable && (
+          <ReviewButton
+            count={review.length}
+            again={Boolean(round.review)}
+            onClick={() => {
+              startReview();
+              router.push(`/time/play/${game.id}`);
+            }}
+          />
+        )}
+        <button
+          className={`button ${reviewable ? "button-secondary" : "button-primary"}`}
+          onClick={() => {
+            start(game.id, { selected: round.selection, roundLength: round.roundLength, level: round.level });
+            router.push(`/time/play/${game.id}`);
+          }}
+        >
+          <RotateCcw size={18} /> Giochiamo ancora
+        </button>
+        <Link href="/time" className="button button-secondary">
+          <House size={18} /> Un altro gioco
+        </Link>
+      </div>
       <section className="review-section" aria-labelledby="review-title">
         <div className="review-heading">
           <h2 id="review-title">Le tue ore</h2>
@@ -622,30 +642,6 @@ export function Results({ game }: { game: Game }) {
           )}
         </div>
       </section>
-      <div className="result-actions">
-        {reviewable && (
-          <ReviewButton
-            count={review.length}
-            again={Boolean(round.review)}
-            onClick={() => {
-              startReview();
-              router.push(`/time/play/${game.id}`);
-            }}
-          />
-        )}
-        <button
-          className={`button ${reviewable ? "button-secondary" : "button-primary"}`}
-          onClick={() => {
-            start(game.id, { selected: round.selection, roundLength: round.roundLength, level: round.level });
-            router.push(`/time/play/${game.id}`);
-          }}
-        >
-          <RotateCcw size={18} /> Giochiamo ancora
-        </button>
-        <Link href="/time" className="button button-secondary">
-          <House size={18} /> Un altro gioco
-        </Link>
-      </div>
       <p className="encouragement">
         <Heart size={17} /> Il bello è scoprire, non correre.
       </p>

@@ -93,7 +93,7 @@
   gap: 23px;
 }
 .subject-language .header-note {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .subject-language .icon-button {
@@ -141,7 +141,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--green);
   line-height: 1.7;
@@ -281,7 +281,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 11px;
+  font-size: 12px;
   padding-bottom: 6px;
 }
 .subject-language .games-grid {
@@ -887,7 +887,7 @@
 .subject-language .surprise-copy p {
   margin-top: 4px;
   color: #7a8570;
-  font-size: 11px;
+  font-size: 12px;
 }
 .subject-language .surprise-section .button {
   margin-left: auto;
@@ -946,7 +946,7 @@
   gap: 10px;
   margin: 28px 0 37px;
   color: #8b937f;
-  font-size: 11px;
+  font-size: 12px;
 }
 .subject-language .encouragement svg {
   color: #be9676;
@@ -1533,7 +1533,7 @@
   justify-content: center;
   gap: 7px;
   color: #8a9285;
-  font-size: 11px;
+  font-size: 12px;
   padding-top: 13px;
 }
 .subject-language .answer-feedback {
@@ -1681,7 +1681,7 @@
   border: 0;
   min-height: 38px;
   padding: 8px 14px;
-  font-size: 11px;
+  font-size: 12px;
   border-radius: 4px;
 }
 .subject-language .segmented-control button[aria-pressed="true"] {
@@ -1724,7 +1724,7 @@
   line-height: 1.35;
 }
 .subject-language .review-word > span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.5;
 }
@@ -1751,7 +1751,7 @@
   align-items: center;
   gap: 6px;
   margin-left: auto;
-  font-size: 11px;
+  font-size: 12px;
 }
 .subject-language .is-correct {
   color: #4a8256;
@@ -1768,7 +1768,7 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 29px;
+  margin: 24px 0 40px;
 }
 .subject-language .nothing-to-review {
   display: flex;
@@ -1863,7 +1863,7 @@
   }
   .subject-language .game-card-bottom > span:first-child {
     gap: 3px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .subject-language .play-arrow {
     width: 29px;
@@ -2002,7 +2002,7 @@
     z-index: 1;
   }
   .subject-language .welcome .eyebrow {
-    font-size: 8px;
+    font-size: 11px;
   }
   .subject-language .welcome h1 {
     font-size: 37px;
@@ -2017,7 +2017,7 @@
     height: 28px;
   }
   .subject-language .welcome p {
-    font-size: 11px;
+    font-size: 12px;
     max-width: 240px;
     margin-top: 15px;
     line-height: 1.8;
@@ -2070,7 +2070,7 @@
     line-height: 1.25;
   }
   .subject-language .section-eyebrow {
-    font-size: 8px;
+    font-size: 11px;
   }
   .subject-language .games-grid {
     gap: 14px;
@@ -2099,7 +2099,7 @@
     gap: 3px;
   }
   .subject-language .game-card-bottom > span:first-child {
-    font-size: 11px;
+    font-size: 12px;
     gap: 3px;
   }
   .subject-language .game-card-bottom .meta-dot,
@@ -2248,7 +2248,7 @@
     line-height: 1.25;
   }
   .subject-language .surprise-copy p {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.6;
   }
   .subject-language .surprise-section .button {
@@ -2261,7 +2261,7 @@
     top: 6px;
   }
   .subject-language .encouragement {
-    font-size: 10px;
+    font-size: 12px;
     gap: 8px;
     text-align: center;
     margin-block: 24px 30px;
@@ -2272,7 +2272,7 @@
   }
   .subject-language .site-footer {
     min-height: 65px;
-    font-size: 9px;
+    font-size: 11px;
   }
   .subject-language .game-page {
     padding-top: 16px;
@@ -2326,7 +2326,7 @@
     font-size: 44px;
   }
   .subject-language .pattern-hint {
-    font-size: 11px;
+    font-size: 12px;
   }
   .subject-language .welcome-letter {
     font-size: 19px;
@@ -2380,7 +2380,7 @@
   .subject-language .answer-option .option-number {
     left: 9px;
     top: 8px;
-    font-size: 9px;
+    font-size: 11px;
   }
   .subject-language .visual-answers .answer-option {
     height: 120px;
@@ -2444,7 +2444,7 @@
     flex-wrap: wrap;
   }
   .subject-language .score-line > span {
-    font-size: 10px;
+    font-size: 12px;
     gap: 5px;
   }
   .subject-language .score-line strong {
@@ -2470,7 +2470,7 @@
     min-width: 95px;
   }
   .subject-language .review-answer {
-    font-size: 10px;
+    font-size: 12px;
   }
   .subject-language .review-answer.is-wrong {
     order: 4;

@@ -1,6 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Clock3, Dices, Heart, Sparkles, Sprout, Star } from "lucide-react";
+import { ArrowRight, BookOpen, Clock3, Heart, Sparkles, Sprout, Star } from "lucide-react";
+import {
+  HubContinue,
+  HubGreeting,
+  HubStartHint,
+  HubWorldProgress,
+  type HubCatalog,
+} from "@/features/gamification/components/hub-personal";
 import { games as englishGames } from "@/features/english/data/games";
 import { games as mathGames } from "@/features/math/data/games";
 import { games as italianGames } from "@/features/italian/data/games";
@@ -12,6 +19,21 @@ import { LogicShape } from "@/features/logic/components/logic-shape";
 const totalGames =
   englishGames.length + mathGames.length + italianGames.length + timeGames.length + logicGames.length + geographyGames.length;
 
+const catalog: HubCatalog = Object.fromEntries(
+  (
+    [
+      ["english", "English", englishGames],
+      ["math", "Math", mathGames],
+      ["italian", "Italiano", italianGames],
+      ["time", "Orologio", timeGames],
+      ["logic", "Logica", logicGames],
+      ["geography", "Geografia", geographyGames],
+    ] as const
+  ).flatMap(([world, worldLabel, list]) =>
+    list.map((game) => [`${world}:${game.id}`, { title: game.title, worldLabel, href: `/${world}/play/${game.id}` }]),
+  ),
+);
+
 const worlds = [
   {
     id: "english",
@@ -20,7 +42,7 @@ const worlds = [
     title: "English in festa",
     description:
       "Colori, animali, corpo, famiglia, classe, frasi, preposizioni, contrari, giorni, mesi e tanto ascolto: le prime parole inglesi con illustrazioni e pronuncia.",
-    games: `${englishGames.length} giochi`,
+    total: englishGames.length,
   },
   {
     id: "math",
@@ -29,7 +51,7 @@ const worlds = [
     title: "Numeri in gioco",
     description:
       "Addizioni, sottrazioni, moltiplicazioni, divisioni, doppio e metà fino a 100, con blocchi da contare e passaggi spiegati un pezzetto alla volta.",
-    games: `${mathGames.length} giochi`,
+    total: mathGames.length,
   },
   {
     id: "italian",
@@ -38,7 +60,7 @@ const worlds = [
     title: "Caccia ai suoni",
     description:
       "GN, GLI, SC, CH, CU, MP, MB, doppie, accenti e apostrofo: i suoni dell'italiano diventano piccoli giochi da scoprire, con qualche tranello da smascherare.",
-    games: `${italianGames.length} giochi`,
+    total: italianGames.length,
   },
   {
     id: "time",
@@ -47,7 +69,7 @@ const worlds = [
     title: "Tic tac, che ora è?",
     description:
       "In punto, e un quarto, e mezza e meno un quarto: lancette da leggere, orologi da scegliere e ore da ascoltare, un quarto alla volta.",
-    games: `${timeGames.length} giochi`,
+    total: timeGames.length,
   },
   {
     id: "logic",
@@ -56,7 +78,7 @@ const worlds = [
     title: "Detective delle forme",
     description:
       "Sequenze, griglie magiche, indovinelli con indizi, un robot da programmare e bilance da far pendere: sfide sempre nuove per allenare il pensiero.",
-    games: `${logicGames.length} giochi`,
+    total: logicGames.length,
   },
   {
     id: "geography",
@@ -65,7 +87,7 @@ const worlds = [
     title: "Il giro del mondo",
     description:
       "Bandiere e capitali, continenti e oceani, la cartina d'Italia, le parole del paesaggio e una mappa da leggere con la bussola.",
-    games: `${geographyGames.length} giochi`,
+    total: geographyGames.length,
   },
 ] as const;
 
@@ -159,11 +181,7 @@ export default function HubPage() {
             <span className="hub-eyebrow">
               <Sparkles size={15} /> SEI MONDI, UN ESPLORATORE
             </span>
-            <h1 id="hub-title">
-              Ciao, piccolo
-              <br />
-              <span>esploratore!</span>
-            </h1>
+            <HubGreeting />
             <p>
               Scegli un mondo e comincia a scoprire. Parole, numeri, suoni, ore, forme e paesi lontani ti aspettano, un piccolo
               passo alla volta.
@@ -192,6 +210,8 @@ export default function HubPage() {
           </div>
         </section>
 
+        <HubContinue catalog={catalog} />
+
         <section aria-labelledby="worlds-title">
           <div className="hub-section-heading">
             <div>
@@ -211,7 +231,7 @@ export default function HubPage() {
                   <h3>{world.title}</h3>
                   <p>{world.description}</p>
                   <span className="hub-world-meta">
-                    <Clock3 size={14} /> {world.games}
+                    <HubWorldProgress world={world.id} total={world.total} />
                     <span className="hub-world-arrow">
                       <ArrowRight size={20} />
                     </span>
@@ -222,18 +242,7 @@ export default function HubPage() {
           </div>
         </section>
 
-        <section className="hub-cta" aria-labelledby="hub-cta-title">
-          <span className="hub-cta-icon">
-            <Dices size={29} strokeWidth={1.8} />
-          </span>
-          <div>
-            <h2 id="hub-cta-title">Non sai da dove iniziare?</h2>
-            <p>Little English è un buon primo passo: una parola tira l&apos;altra.</p>
-          </div>
-          <Link className="hub-button" href="/english">
-            Inizia da English <ArrowRight size={17} />
-          </Link>
-        </section>
+        <HubStartHint catalog={catalog} />
       </main>
 
       <footer className="hub-footer">

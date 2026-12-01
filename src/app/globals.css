@@ -719,6 +719,12 @@ svg {
   font-size: 13px;
   font-weight: 700;
 }
+.hub-world-progress {
+  width: 54px;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--world) var(--tried), var(--world-soft) var(--tried));
+}
 .hub-world-arrow {
   display: grid;
   place-items: center;
@@ -763,6 +769,27 @@ svg {
 }
 .hub-cta h2 {
   font-size: 20px;
+}
+.hub-cta-continue {
+  margin: 0 0 34px;
+  border-color: #ecdcb8;
+  background: linear-gradient(100deg, #fdf4df, #f6f1e4);
+}
+.hub-cta-continue .hub-cta-icon {
+  color: var(--sun);
+  transform: rotate(8deg);
+}
+.hub-cta-kicker {
+  display: block;
+  margin-bottom: 3px;
+  color: #9a6b24;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.hub-title-named > span {
+  overflow-wrap: anywhere;
 }
 .hub-cta p {
   margin-top: 5px;
@@ -927,6 +954,9 @@ svg {
     width: 100%;
     margin-left: 0;
   }
+  .hub-cta-continue .hub-cta-icon {
+    display: none;
+  }
   .hub-footer {
     flex-direction: column;
     align-items: flex-start;
@@ -939,6 +969,31 @@ svg {
 @media (max-width: 560px) {
   .app-brand {
     font-size: 21px;
+  }
+}
+@media (max-width: 560px) {
+  /* Su telefono le card dei mondi sono una colonna sola: disegno rimpicciolito
+     e descrizione su due righe, così i sei mondi non richiedono uno scroll lunghissimo. */
+  .hub-world-art {
+    height: 196px;
+    zoom: 0.66;
+  }
+  .hub-world-body {
+    padding: 16px 18px 14px;
+  }
+  .hub-world-body h3 {
+    margin: 4px 0 6px;
+    font-size: 22px;
+  }
+  .hub-world-body p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .hub-world-meta {
+    padding-top: 12px;
   }
 }
 @media (max-width: 380px) {

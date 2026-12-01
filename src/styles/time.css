@@ -168,7 +168,7 @@
 }
 .subject-time .clock-caption {
   color: #647a73;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
   text-align: center;
 }
@@ -232,7 +232,7 @@
   align-items: center;
   gap: 7px;
   color: #4f6862;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   text-align: center;
 }
@@ -268,7 +268,7 @@
 .subject-time .review-clock-note {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
 }
 .subject-time .review-calculation > strong {
@@ -313,7 +313,7 @@
     height: 48px;
   }
   .subject-time .review-clock-note {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 

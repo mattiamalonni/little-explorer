@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useMemo, useState, type ReactNode } from "react";
-import { ArrowRight, Check, ChevronDown, ListChecks, Minus, Plus } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, ListChecks, Minus, Plus, SlidersHorizontal } from "lucide-react";
 import { useGamification } from "@/features/gamification/components/gamification-context";
 import { MAX_ROUND_LENGTH, settingFor, type GameSetting } from "@/features/gamification/lib/game-settings";
 import type { World } from "@/features/gamification/lib/progress";
@@ -182,6 +182,9 @@ export function GameSetup({
     return choice.defaultValue ?? choice.options[0]?.value ?? null;
   });
   const [open, setOpen] = useState<string[]>([]);
+  // La scelta delle voci è chiusa di default: il caso più comune è giocare con tutto.
+  // Resta aperta se la selezione salvata non basta per cominciare, così si vede cosa sistemare.
+  const [customizing, setCustomizing] = useState(() => allIds.length > 0 && selected.length < Math.min(minItems, allIds.length));
   const [filters, setFilters] = useState<Filters>(() => filtersFromSelection(facets, items, selected));
 
   const available = roundLimit(selected.length, allIds.length > 0, repeatItems, maxRoundLength);
@@ -312,11 +315,108 @@ export function GameSetup({
     onStart({ selected, roundLength: effectiveRoundLength, limit });
   }
 
+  const customId = `setup-custom-${world}-${gameId}`;
+  const selectionSummary = selected.length === items.length ? `Tutto (${items.length})` : `${selected.length} su ${items.length}`;
+
   return (
     <div className="game-setup">
       {intro && <p className="game-setup-intro">{intro}</p>}
-      {items.length > 0 && (
+      {choice && choice.options.length > 0 && (
         <fieldset className="game-setup-fieldset">
+          <legend>{choice.legend}</legend>
+          <div className="game-setup-choices">
+            {choice.options.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={limit === option.value}
+                onClick={() => changeLimit(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          {choice.note && <p className="game-setup-note">{choice.note}</p>}
+        </fieldset>
+      )}
+
+      <fieldset className="game-setup-fieldset">
+        <legend>Quante domande?</legend>
+        <div className="game-setup-stepper">
+          <button
+            type="button"
+            className="game-setup-stepper-button"
+            aria-label="Una domanda in meno"
+            disabled={effectiveRoundLength <= MIN_ITEMS}
+            onClick={() => changeLength(effectiveRoundLength - 1)}
+          >
+            <Minus size={18} aria-hidden="true" />
+          </button>
+          <output className="game-setup-stepper-value" aria-live="polite">
+            <strong>{effectiveRoundLength}</strong>
+            <span>domande</span>
+          </output>
+          <button
+            type="button"
+            className="game-setup-stepper-button"
+            aria-label="Una domanda in più"
+            disabled={effectiveRoundLength >= maxLength}
+            onClick={() => changeLength(effectiveRoundLength + 1)}
+          >
+            <Plus size={18} aria-hidden="true" />
+          </button>
+          <div className="game-setup-stepper-shortcuts">
+            <button
+              type="button"
+              aria-pressed={effectiveRoundLength === MIN_ITEMS}
+              disabled={maxLength <= MIN_ITEMS}
+              onClick={() => changeLength(MIN_ITEMS)}
+            >
+              Min {MIN_ITEMS}
+            </button>
+            <button
+              type="button"
+              aria-pressed={effectiveRoundLength === maxLength}
+              disabled={maxLength <= MIN_ITEMS}
+              onClick={() => changeLength(maxLength)}
+            >
+              Max {maxLength}
+            </button>
+          </div>
+        </div>
+        <p className="game-setup-note">
+          {limitedBySelection
+            ? `Al massimo ${maxLength}: una domanda per ogni voce scelta.`
+            : "Un passo alla volta, al tuo ritmo."}
+        </p>
+      </fieldset>
+
+      {!enoughItems && (
+        <p className="game-setup-warning" role="status">
+          Scegli almeno {minItems} voci per cominciare.
+        </p>
+      )}
+
+      <button type="button" className="button button-primary game-setup-start" onClick={start} disabled={!enoughItems}>
+        {startLabel} <ArrowRight size={18} />
+      </button>
+
+      {items.length > 0 && (
+        <button
+          type="button"
+          className="game-setup-custom-toggle"
+          aria-expanded={customizing}
+          aria-controls={customId}
+          onClick={() => setCustomizing((value) => !value)}
+        >
+          <SlidersHorizontal size={17} aria-hidden="true" />
+          <span>{customizing ? "Chiudi la scelta" : "Personalizza"}</span>
+          <span className="game-setup-custom-summary">{selectionSummary}</span>
+          <ChevronDown size={17} aria-hidden="true" />
+        </button>
+      )}
+      {items.length > 0 && customizing && (
+        <fieldset id={customId} className="game-setup-fieldset game-setup-custom">
           <legend>
             <ListChecks size={17} /> Con quali giochiamo?
           </legend>
@@ -430,87 +530,8 @@ export function GameSetup({
           ) : (
             renderItems(visibleItems, "Voci disponibili")
           )}
-          {!enoughItems && (
-            <p className="game-setup-warning" role="status">
-              Scegli almeno {minItems} voci per cominciare.
-            </p>
-          )}
         </fieldset>
       )}
-
-      {choice && choice.options.length > 0 && (
-        <fieldset className="game-setup-fieldset">
-          <legend>{choice.legend}</legend>
-          <div className="game-setup-choices">
-            {choice.options.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={limit === option.value}
-                onClick={() => changeLimit(option.value)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-          {choice.note && <p className="game-setup-note">{choice.note}</p>}
-        </fieldset>
-      )}
-
-      <fieldset className="game-setup-fieldset">
-        <legend>Quante domande?</legend>
-        <div className="game-setup-stepper">
-          <button
-            type="button"
-            className="game-setup-stepper-button"
-            aria-label="Una domanda in meno"
-            disabled={effectiveRoundLength <= MIN_ITEMS}
-            onClick={() => changeLength(effectiveRoundLength - 1)}
-          >
-            <Minus size={18} aria-hidden="true" />
-          </button>
-          <output className="game-setup-stepper-value" aria-live="polite">
-            <strong>{effectiveRoundLength}</strong>
-            <span>domande</span>
-          </output>
-          <button
-            type="button"
-            className="game-setup-stepper-button"
-            aria-label="Una domanda in più"
-            disabled={effectiveRoundLength >= maxLength}
-            onClick={() => changeLength(effectiveRoundLength + 1)}
-          >
-            <Plus size={18} aria-hidden="true" />
-          </button>
-          <div className="game-setup-stepper-shortcuts">
-            <button
-              type="button"
-              aria-pressed={effectiveRoundLength === MIN_ITEMS}
-              disabled={maxLength <= MIN_ITEMS}
-              onClick={() => changeLength(MIN_ITEMS)}
-            >
-              Min {MIN_ITEMS}
-            </button>
-            <button
-              type="button"
-              aria-pressed={effectiveRoundLength === maxLength}
-              disabled={maxLength <= MIN_ITEMS}
-              onClick={() => changeLength(maxLength)}
-            >
-              Max {maxLength}
-            </button>
-          </div>
-        </div>
-        <p className="game-setup-note">
-          {limitedBySelection
-            ? `Al massimo ${maxLength}: una domanda per ogni voce scelta.`
-            : "Un passo alla volta, al tuo ritmo."}
-        </p>
-      </fieldset>
-
-      <button type="button" className="button button-primary game-setup-start" onClick={start} disabled={!enoughItems}>
-        {startLabel} <ArrowRight size={18} />
-      </button>
     </div>
   );
 }

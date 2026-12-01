@@ -256,7 +256,8 @@ export function applyRound(progress: Progress, input: RoundInput, today = dayKey
       ...progress.correct,
       [input.world]: progress.correct[input.world] + correct,
     },
-    games: progress.games.includes(gameKey) ? progress.games : [...progress.games, gameKey],
+    // L'ultimo gioco giocato va in fondo: la home lo usa per "Continua".
+    games: [...progress.games.filter((key) => key !== gameKey), gameKey],
     streak,
     lastPlayed: today,
     badges: [...progress.badges],
@@ -315,7 +316,7 @@ export function normalizeProgress(value: unknown): Progress {
       logic: toCount(correct.logic),
       geography: toCount(correct.geography),
     },
-    games: Array.from(new Set(toStringList(value.games))).slice(0, 200),
+    games: Array.from(new Set(toStringList(value.games))).slice(-200),
     streak: toCount(value.streak),
     lastPlayed: typeof value.lastPlayed === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.lastPlayed) ? value.lastPlayed : null,
     badges: Array.from(new Set(toStringList(value.badges))).filter((id) => knownBadges.has(id)),

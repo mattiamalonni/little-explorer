@@ -532,7 +532,7 @@
 .subject-logic .logic-review-note {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
 }
 .subject-logic .review-calculation > strong {
@@ -581,6 +581,6 @@
     margin-left: 42px;
   }
   .subject-logic .logic-review-note {
-    font-size: 10px;
+    font-size: 12px;
   }
 }

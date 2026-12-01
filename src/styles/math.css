@@ -83,7 +83,7 @@
 }
 .subject-math .header-note {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .subject-math .icon-button {
   display: inline-flex;
@@ -122,7 +122,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1.8;
   letter-spacing: 1px;
@@ -227,7 +227,7 @@
   bottom: 3px;
   left: 68px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .subject-math .section-heading {
   display: flex;
@@ -245,7 +245,7 @@
   display: flex;
   gap: 7px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   padding-bottom: 4px;
 }
 .subject-math .segmented-control {
@@ -486,7 +486,7 @@
 }
 .subject-math .surprise-section p {
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.8;
   color: var(--muted);
 }
@@ -534,7 +534,7 @@
   gap: 10px;
   margin: 30px 0 36px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.8;
   text-align: center;
 }
@@ -551,7 +551,7 @@
   justify-content: space-between;
   gap: 20px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .subject-math .site-footer > span {
   display: flex;
@@ -698,7 +698,7 @@
   flex-wrap: wrap;
   gap: 9px 22px;
   margin: 12px 0 20px;
-  font-size: 11px;
+  font-size: 12px;
   color: #746343;
 }
 .subject-math .blocks-key > span {
@@ -815,7 +815,7 @@
   display: block;
   margin-bottom: 9px;
   color: #65705c;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -874,7 +874,7 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .subject-math .bundle-of-ten {
@@ -953,7 +953,7 @@
   left: 11px;
   color: var(--muted);
   font-family: var(--font-jakarta), sans-serif;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
 }
 .subject-math .answer-correct {
@@ -1174,7 +1174,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin-top: 28px;
+  margin: 24px 0 40px;
 }
 .subject-math .empty-state {
   min-height: calc(100svh - 166px);
@@ -1278,7 +1278,7 @@
     margin-left: 10px;
   }
   .subject-math .eyebrow {
-    font-size: 9px;
+    font-size: 11px;
     letter-spacing: 0.7px;
   }
   .subject-math .section-heading h2 {
@@ -1314,7 +1314,7 @@
     width: 100%;
   }
   .subject-math .encouragement {
-    font-size: 10px;
+    font-size: 12px;
     gap: 8px;
   }
   .subject-math .site-footer {
@@ -1328,15 +1328,15 @@
     padding-top: 16px;
   }
   .subject-math .toolbar-title {
-    font-size: 11px;
+    font-size: 12px;
   }
   .subject-math .toolbar-title > span {
     display: block;
-    font-size: 10px;
+    font-size: 12px;
     margin-top: 3px;
   }
   .subject-math .back-link {
-    font-size: 11px;
+    font-size: 12px;
     gap: 5px;
   }
   .subject-math .game-toolbar {
@@ -1372,7 +1372,7 @@
     gap: 17px;
   }
   .subject-math .game-reassurance {
-    font-size: 11px;
+    font-size: 12px;
   }
   .subject-math .math-help {
     padding: 17px 12px;
@@ -1425,7 +1425,7 @@
     gap: 15px;
   }
   .subject-math .score-line > span {
-    font-size: 11px;
+    font-size: 12px;
   }
   .subject-math .review-heading {
     flex-direction: column;

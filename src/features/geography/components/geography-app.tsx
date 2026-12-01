@@ -37,6 +37,7 @@ import { CompassRose, ItalyMap, RiverDiagram, TownMapView } from "@/features/geo
 import { ProgressBanner } from "@/features/gamification/components/progress-banner";
 import { RoundRewards } from "@/features/gamification/components/round-rewards";
 import { LEVEL_OPTIONS } from "@/features/gamification/lib/levels";
+import { GameCard } from "@/features/gamification/components/game-card";
 import { GameSetup } from "@/features/gamification/components/game-setup";
 import { useRoundReward } from "@/features/gamification/components/use-round-reward";
 import { ProgressTrack } from "@/features/gamification/components/progress-track";
@@ -268,27 +269,18 @@ export function Dashboard() {
         </div>
         <div className="games-grid">
           {games.map((game, index) => (
-            <Link
+            <GameCard
               key={game.id}
-              className={`game-card card-${game.id}`}
               href={`/geography/play/${game.id}`}
+              className={`card-${game.id}`}
               style={{ animationDelay: `${index * 70}ms` }}
-            >
-              <GameArt id={game.id} />
-              <div className="game-card-body">
-                <span className="category-label">{game.focus}</span>
-                <h3>{game.title}</h3>
-                <p>{game.description}</p>
-                <div className="game-card-bottom">
-                  <span>
-                    <Clock3 size={14} /> Domande a scelta <span className="meta-dot">/</span> al tuo ritmo
-                  </span>
-                  <span className="play-arrow">
-                    <ArrowRight size={20} />
-                  </span>
-                </div>
-              </div>
-            </Link>
+              art={<GameArt id={game.id} />}
+              label={game.focus}
+              title={game.title}
+              description={game.description}
+              metaIcon={<Clock3 size={14} />}
+              meta="Domande a scelta"
+            />
           ))}
         </div>
       </section>
@@ -586,6 +578,30 @@ export function Results({ game }: { game: Game }) {
         </div>
       </section>
       {round.review ? <ReviewGarden score={score} total={total} /> : <RoundRewards reward={reward} />}
+      <div className="result-actions">
+        {reviewable && (
+          <ReviewButton
+            count={review.length}
+            again={Boolean(round.review)}
+            onClick={() => {
+              startReview();
+              router.push(`/geography/play/${game.id}`);
+            }}
+          />
+        )}
+        <button
+          className={`button ${reviewable ? "button-secondary" : "button-primary"}`}
+          onClick={() => {
+            start(game.id, { selected: round.selection, roundLength: round.roundLength });
+            router.push(`/geography/play/${game.id}`);
+          }}
+        >
+          <RotateCcw size={18} /> Giochiamo ancora
+        </button>
+        <Link href="/geography" className="button button-secondary">
+          <House size={18} /> Un altro gioco
+        </Link>
+      </div>
       <section className="review-section" aria-labelledby="review-title">
         <div className="review-heading">
           <h2 id="review-title">Le tue scoperte</h2>
@@ -635,30 +651,6 @@ export function Results({ game }: { game: Game }) {
           )}
         </div>
       </section>
-      <div className="result-actions">
-        {reviewable && (
-          <ReviewButton
-            count={review.length}
-            again={Boolean(round.review)}
-            onClick={() => {
-              startReview();
-              router.push(`/geography/play/${game.id}`);
-            }}
-          />
-        )}
-        <button
-          className={`button ${reviewable ? "button-secondary" : "button-primary"}`}
-          onClick={() => {
-            start(game.id, { selected: round.selection, roundLength: round.roundLength });
-            router.push(`/geography/play/${game.id}`);
-          }}
-        >
-          <RotateCcw size={18} /> Giochiamo ancora
-        </button>
-        <Link href="/geography" className="button button-secondary">
-          <House size={18} /> Un altro gioco
-        </Link>
-      </div>
     </main>
   );
 }
