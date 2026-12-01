@@ -17,13 +17,38 @@ export type SetupItem = {
   color?: string;
   number?: number;
   text?: string;
-  /** Gruppo della voce, per la scelta rapida (per esempio "bisillaba"). */
+  /** Sezione della voce (vedi `sections`), per esempio il continente o la categoria. */
   group?: string;
+  /** Il valore della voce per ogni filtro rapido: `{ livello: "facile", lunghezza: "bisillaba" }`. */
+  tags?: Readonly<Record<string, string>>;
 };
 
 export type SetupGroup = {
   id: string;
   label: string;
+};
+
+/**
+ * Un filtro rapido: una riga di pulsanti (per esempio Facili / Medie / Difficili).
+ * Le opzioni attive di filtri diversi si combinano: "Facili" + "Bisillabe" sceglie le bisillabe facili.
+ */
+export type SetupFacet = {
+  id: string;
+  label: string;
+  options: readonly SetupGroup[];
+  /** Il pulsante che toglie il filtro. */
+  allLabel?: string;
+  /** Una riga di spiegazione sotto i pulsanti. */
+  note?: string;
+};
+
+/** Una scelta singola che non riguarda le voci, per esempio quanto grandi i numeri. */
+export type SetupChoice = {
+  legend: string;
+  note?: string;
+  options: readonly LimitOption[];
+  /** Il valore iniziale, se diverso dalla prima opzione. */
+  defaultValue?: number;
 };
 
 export type SetupConfig = {
@@ -41,8 +66,8 @@ type Props = {
   world: World;
   gameId: string;
   items?: readonly SetupItem[];
-  /** Pulsanti di scelta rapida: selezionano solo le voci di quel gruppo. */
-  groups?: readonly SetupGroup[];
+  /** Filtri rapidi sulle voci (difficoltà, lunghezza…), in base ai `tags` di ogni voce. */
+  facets?: readonly SetupFacet[];
   /**
    * Mostra le voci divise per gruppo: ogni sezione si seleziona tutta insieme e si apre per scegliere
    * le singole voci. Alternativa a `groups`, per i giochi con molte voci di categorie diverse.
@@ -50,7 +75,11 @@ type Props = {
   sections?: readonly SetupGroup[];
   /** Il testo del pulsante che apre una sezione. */
   sectionOpenLabel?: string;
-  limits?: readonly LimitOption[];
+  choice?: SetupChoice;
+  /** Quante voci servono almeno per cominciare (di solito 4). */
+  minItems?: number;
+  /** Le voci possono ripetersi nella partita (per esempio i tipi di sfida): non limitano le domande. */
+  repeatItems?: boolean;
   intro?: string;
   startLabel?: string;
   onStart: (config: SetupConfig) => void;
@@ -61,6 +90,35 @@ const MIN_ITEMS = 4;
 function clampRoundLength(length: number, available: number): number {
   if (available < MIN_ITEMS) return Math.max(MIN_ITEMS, length);
   return Math.min(Math.max(length, MIN_ITEMS), available);
+}
+
+type Filters = Readonly<Record<string, readonly string[]>>;
+
+function tagOf(item: SetupItem, facetId: string): string | undefined {
+  return item.tags?.[facetId];
+}
+
+/** Ricava i filtri attivi dalla selezione salvata: un filtro è "tutte" se la selezione le copre tutte. */
+function filtersFromSelection(
+  facets: readonly SetupFacet[],
+  items: readonly SetupItem[],
+  selected: readonly string[],
+): Record<string, string[]> {
+  const chosen = items.filter((item) => selected.includes(item.id));
+  const filters: Record<string, string[]> = {};
+  for (const facet of facets) {
+    const available = facet.options.filter((option) => items.some((item) => tagOf(item, facet.id) === option.id));
+    const present = available.filter((option) => chosen.some((item) => tagOf(item, facet.id) === option.id));
+    filters[facet.id] = chosen.length === 0 || present.length === available.length ? [] : present.map((option) => option.id);
+  }
+  return filters;
+}
+
+function passesFilters(item: SetupItem, facets: readonly SetupFacet[], filters: Filters): boolean {
+  return facets.every((facet) => {
+    const active = filters[facet.id] ?? [];
+    return active.length === 0 || active.includes(tagOf(item, facet.id) ?? "");
+  });
 }
 
 function selectionToSetting(
@@ -81,10 +139,12 @@ export function GameSetup({
   world,
   gameId,
   items = [],
-  groups,
+  facets = [],
   sections,
   sectionOpenLabel = "Scegli le parole",
-  limits,
+  choice,
+  minItems = MIN_ITEMS,
+  repeatItems = false,
   intro,
   startLabel = "Cominciamo",
   onStart,
@@ -101,25 +161,32 @@ export function GameSetup({
     const restored = stored.selected.filter((id) => known.has(id));
     return stored.selected.length > 0 && restored.length === 0 ? allIds : restored;
   });
-  const [roundLength, setRoundLength] = useState(() => clampRoundLength(stored.roundLength, allIds.length));
-  const [limit, setLimit] = useState<number | null>(() => stored.limit ?? limits?.[0]?.value ?? null);
+  const [roundLength, setRoundLength] = useState(() =>
+    clampRoundLength(stored.roundLength, allIds.length > 0 && !repeatItems ? allIds.length : 20),
+  );
+  const [limit, setLimit] = useState<number | null>(() => {
+    if (!choice) return null;
+    if (choice.options.some((option) => option.value === stored.limit)) return stored.limit;
+    return choice.defaultValue ?? choice.options[0]?.value ?? null;
+  });
   const [open, setOpen] = useState<string[]>([]);
+  const [filters, setFilters] = useState<Filters>(() => filtersFromSelection(facets, items, selected));
 
-  const available = allIds.length > 0 ? selected.length : 20;
+  const available = allIds.length > 0 && !repeatItems ? selected.length : 20;
   const effectiveRoundLength = clampRoundLength(roundLength, available);
   const lengthOptions = useMemo(() => {
     const values = new Set<number>(ROUND_LENGTH_OPTIONS);
     if (available >= MIN_ITEMS && available <= 10) values.add(available);
     return [...values].filter((value) => value >= MIN_ITEMS && value <= available).sort((a, b) => a - b);
   }, [available]);
-  const enoughItems = allIds.length === 0 || selected.length >= MIN_ITEMS;
+  const enoughItems = allIds.length === 0 || selected.length >= minItems;
 
   function persist(nextSelected: readonly string[], nextLength: number, nextLimit: number | null) {
-    updateGameSetting(world, gameId, selectionToSetting(nextSelected, allIds, nextLength, limits ? nextLimit : null));
+    updateGameSetting(world, gameId, selectionToSetting(nextSelected, allIds, nextLength, choice ? nextLimit : null));
   }
 
   function changeSelected(nextSelected: string[]) {
-    const nextLength = clampRoundLength(roundLength, allIds.length > 0 ? nextSelected.length : 20);
+    const nextLength = clampRoundLength(roundLength, allIds.length > 0 && !repeatItems ? nextSelected.length : 20);
     setSelected(nextSelected);
     setRoundLength(nextLength);
     persist(nextSelected, nextLength, limit);
@@ -134,6 +201,40 @@ export function GameSetup({
     const without = selected.filter((id) => !ids.includes(id));
     // Mantiene l'ordine delle voci, così il riepilogo resta stabile.
     changeSelected(all ? without : allIds.filter((id) => without.includes(id) || ids.includes(id)));
+  }
+
+  function selectAll(nextSelected: string[]) {
+    setFilters({});
+    changeSelected(nextSelected);
+  }
+
+  function applyFilters(next: Filters) {
+    setFilters(next);
+    // Con le sezioni, il filtro resta dentro le sezioni scelte (per esempio solo gli animali).
+    // Una sezione vuota solo perché il filtro di prima la escludeva tutta resta in gioco.
+    const scope = sections?.length
+      ? new Set(
+          items
+            .filter(
+              (item) =>
+                selected.includes(item.id) ||
+                !items.some((other) => other.group === item.group && passesFilters(other, facets, filters)),
+            )
+            .map((item) => item.group),
+        )
+      : null;
+    changeSelected(
+      items
+        .filter((item) => (!scope || scope.size === 0 || scope.has(item.group)) && passesFilters(item, facets, next))
+        .map((item) => item.id),
+    );
+  }
+
+  function toggleFacetOption(facet: SetupFacet, optionId: string) {
+    const current = filters[facet.id] ?? [];
+    const next = current.includes(optionId) ? current.filter((id) => id !== optionId) : [...current, optionId];
+    const available = facet.options.filter((option) => items.some((item) => tagOf(item, facet.id) === option.id));
+    applyFilters({ ...filters, [facet.id]: next.length === available.length ? [] : next });
   }
 
   function toggleOpen(id: string) {
@@ -206,33 +307,48 @@ export function GameSetup({
               <strong>{selected.length}</strong> di {items.length} scelti
             </span>
             <div className="game-setup-selection-actions">
-              <button type="button" onClick={() => changeSelected([...allIds])} disabled={selected.length === items.length}>
+              <button type="button" onClick={() => selectAll([...allIds])} disabled={selected.length === items.length}>
                 Tutti
               </button>
-              <button type="button" onClick={() => changeSelected([])} disabled={selected.length === 0}>
+              <button type="button" onClick={() => selectAll([])} disabled={selected.length === 0}>
                 Nessuno
               </button>
             </div>
           </div>
-          {groups && groups.length > 0 && (
-            <div className="game-setup-groups" role="group" aria-label="Scelta rapida">
-              {groups.map((group) => {
-                const ids = items.filter((item) => item.group === group.id).map((item) => item.id);
-                const only = ids.length > 0 && ids.length === selected.length && ids.every((id) => selected.includes(id));
-                return (
+          {facets.map((facet) => {
+            const active = filters[facet.id] ?? [];
+            const options = facet.options
+              .map((option) => ({ ...option, count: items.filter((item) => tagOf(item, facet.id) === option.id).length }))
+              .filter((option) => option.count > 0);
+            if (options.length < 2) return null;
+            return (
+              <div key={facet.id} className="game-setup-facet">
+                <span className="game-setup-facet-label" id={`setup-facet-${facet.id}`}>
+                  {facet.label}
+                </span>
+                <div className="game-setup-groups" role="group" aria-labelledby={`setup-facet-${facet.id}`}>
                   <button
-                    key={group.id}
                     type="button"
-                    aria-pressed={only}
-                    disabled={ids.length === 0}
-                    onClick={() => changeSelected(ids)}
+                    aria-pressed={active.length === 0}
+                    onClick={() => applyFilters({ ...filters, [facet.id]: [] })}
                   >
-                    {group.label} <span>{ids.length}</span>
+                    {facet.allLabel ?? "Tutte"}
                   </button>
-                );
-              })}
-            </div>
-          )}
+                  {options.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={active.includes(option.id)}
+                      onClick={() => toggleFacetOption(facet, option.id)}
+                    >
+                      {option.label} <span>{option.count}</span>
+                    </button>
+                  ))}
+                </div>
+                {facet.note && <p className="game-setup-facet-note">{facet.note}</p>}
+              </div>
+            );
+          })}
           {sections && sections.length > 0 ? (
             <div className="game-setup-sections">
               {sections.map((section) => {
@@ -284,9 +400,28 @@ export function GameSetup({
           )}
           {!enoughItems && (
             <p className="game-setup-warning" role="status">
-              Scegli almeno {MIN_ITEMS} voci per cominciare.
+              Scegli almeno {minItems} voci per cominciare.
             </p>
           )}
+        </fieldset>
+      )}
+
+      {choice && choice.options.length > 0 && (
+        <fieldset className="game-setup-fieldset">
+          <legend>{choice.legend}</legend>
+          <div className="game-setup-choices">
+            {choice.options.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={limit === option.value}
+                onClick={() => changeLimit(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          {choice.note && <p className="game-setup-note">{choice.note}</p>}
         </fieldset>
       )}
 
@@ -301,25 +436,6 @@ export function GameSetup({
         </div>
         <p className="game-setup-note">Un passo alla volta, al tuo ritmo.</p>
       </fieldset>
-
-      {limits && limits.length > 0 && (
-        <fieldset className="game-setup-fieldset">
-          <legend>Quanto grandi, questi numeri?</legend>
-          <div className="game-setup-choices">
-            {limits.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={limit === option.value}
-                onClick={() => changeLimit(option.value)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-          <p className="game-setup-note">Parti da 10, oppure fai un piccolo salto in avanti.</p>
-        </fieldset>
-      )}
 
       <button type="button" className="button button-primary game-setup-start" onClick={start} disabled={!enoughItems}>
         {startLabel} <ArrowRight size={18} />

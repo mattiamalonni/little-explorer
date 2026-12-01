@@ -24,6 +24,10 @@ import {
 import { ClockFace } from "@/features/time/components/clock-face";
 import {
   createRound,
+  DEFAULT_TIME_LEVEL,
+  hasTimeLevels,
+  TIME_LEVELS,
+  timeLevel,
   entries,
   explanation,
   gameStickers,
@@ -464,8 +468,18 @@ export function PlayGame({ game }: { game: Game }) {
               gameId={game.id}
               items={setupItems}
               intro="Ogni ora si può leggere in punto, e un quarto, e mezza o meno un quarto."
-              onStart={({ selected, roundLength }) => {
-                start(game.id, { selected, roundLength });
+              choice={
+                hasTimeLevels(game.id)
+                  ? {
+                      legend: "Quanto difficile?",
+                      note: "Comincia dalle ore in punto, poi aggiungi la mezza e i quarti.",
+                      options: TIME_LEVELS.map((level) => ({ value: level.value, label: level.label })),
+                      defaultValue: DEFAULT_TIME_LEVEL,
+                    }
+                  : undefined
+              }
+              onStart={({ selected, roundLength, limit }) => {
+                start(game.id, { selected, roundLength, level: timeLevel(limit) });
               }}
             />
           </section>
@@ -621,7 +635,7 @@ export function Results({ game }: { game: Game }) {
         <button
           className={`button ${reviewable ? "button-secondary" : "button-primary"}`}
           onClick={() => {
-            start(game.id, { selected: round.selection, roundLength: round.roundLength });
+            start(game.id, { selected: round.selection, roundLength: round.roundLength, level: round.level });
             router.push(`/time/play/${game.id}`);
           }}
         >

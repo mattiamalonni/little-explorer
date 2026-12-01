@@ -13,6 +13,23 @@ export type Game = {
 export const ROUND_LENGTH = 6;
 export const minutes: readonly Minute[] = [0, 15, 30, 45];
 
+/** I livelli dell'orologio: prima solo le ore in punto, poi la mezza, infine i quarti. */
+export type TimeLevel = 1 | 2 | 3;
+export const TIME_LEVELS: readonly { value: TimeLevel; label: string; minutes: readonly Minute[] }[] = [
+  { value: 1, label: "Solo in punto", minutes: [0] },
+  { value: 2, label: "In punto e mezza", minutes: [0, 30] },
+  { value: 3, label: "Anche i quarti", minutes: [0, 15, 30, 45] },
+];
+export const DEFAULT_TIME_LEVEL: TimeLevel = 3;
+/** Il gioco dei quarti allena proprio i quarti: lì il livello non si sceglie. */
+export function hasTimeLevels(gameId: TimeGameId): boolean {
+  return gameId !== "quarters";
+}
+
+export function timeLevel(value: unknown): TimeLevel {
+  return TIME_LEVELS.some((level) => level.value === value) ? (value as TimeLevel) : DEFAULT_TIME_LEVEL;
+}
+
 const hourWords = [
   "",
   "una",
@@ -147,6 +164,7 @@ export type Round = {
   answers: Answer[];
   selection: string[];
   roundLength: number;
+  level: TimeLevel;
   /** Presente solo nei round di ripasso degli errori. */
   review?: ReviewInfo;
 };
@@ -154,6 +172,7 @@ export type Round = {
 export type RoundConfig = {
   selected?: readonly string[];
   roundLength?: number;
+  level?: TimeLevel;
 };
 
 function shuffle<T>(values: readonly T[], random: () => number): T[] {
@@ -172,15 +191,30 @@ function resolveHours(selection: readonly string[] | undefined): Entry[] {
   return chosen.length >= 4 ? chosen : [...entries];
 }
 
-function timesFor(hour: number, minute: Minute, random: () => number): { hour: number; minute: Minute }[] {
+/**
+ * La risposta e tre alternative: la stessa ora con altri minuti (tra quelli del livello)
+ * e, per completare, altre ore con gli stessi minuti.
+ */
+function timesFor(
+  hour: number,
+  minute: Minute,
+  allowed: readonly Minute[],
+  random: () => number,
+): { hour: number; minute: Minute }[] {
   const otherMinutes = shuffle(
-    minutes.filter((value) => value !== minute),
+    allowed.filter((value) => value !== minute),
     random,
   ).slice(0, 2);
-  const otherHours = Array.from({ length: 12 }, (_, index) => index + 1).filter((value) => value !== hour);
-  const otherHour = otherHours[Math.floor(random() * otherHours.length)];
+  const otherHours = shuffle(
+    Array.from({ length: 12 }, (_, index) => index + 1).filter((value) => value !== hour),
+    random,
+  ).slice(0, 3 - otherMinutes.length);
   return shuffle(
-    [{ hour, minute }, ...otherMinutes.map((value) => ({ hour, minute: value })), { hour: otherHour, minute }],
+    [
+      { hour, minute },
+      ...otherMinutes.map((value) => ({ hour, minute: value })),
+      ...otherHours.map((value) => ({ hour: value, minute })),
+    ],
     random,
   );
 }
@@ -191,6 +225,7 @@ function createQuestion(
   minute: Minute,
   mode: AnswerMode,
   index: number,
+  allowed: readonly Minute[],
   random: () => number,
 ): Question {
   const phrase = timePhrase(entry.hour, minute);
@@ -204,7 +239,7 @@ function createQuestion(
     );
     answer = phrase;
   } else {
-    const times = timesFor(entry.hour, minute, random);
+    const times = timesFor(entry.hour, minute, allowed, random);
     options = times.map((time) => (mode === "clock" ? clockKey(time.hour, time.minute) : timePhrase(time.hour, time.minute)));
     answer = mode === "clock" ? clockKey(entry.hour, minute) : phrase;
   }
@@ -247,16 +282,18 @@ export function createRound(
   const randomHours = shuffle(selection, random);
   while (hourCycle.length < length) hourCycle.push(...shuffle(randomHours, random));
 
-  const minuteCycle = shuffle(minutes, random);
-  const modeOffset = Math.floor(random() * mixedModes.length);
+  const level = hasTimeLevels(gameId) ? timeLevel(config.level) : DEFAULT_TIME_LEVEL;
+  const allowed = TIME_LEVELS.find((entry) => entry.value === level)?.minutes ?? minutes;
+  const minuteCycle = shuffle(allowed, random);
+  // La domanda sui quarti propone sempre tutti e quattro i modi: solo all'ultimo livello.
+  const modes = level === 3 ? mixedModes : mixedModes.filter((mode) => mode !== "quarter");
+  const modeOffset = Math.floor(random() * modes.length);
 
   const questions = hourCycle.slice(0, length).map((entry, index) => {
     const minute = minuteCycle[index % minuteCycle.length];
     const mode =
-      gameId === "mixed"
-        ? mixedModes[(index + modeOffset) % mixedModes.length]
-        : modeByGame[gameId as Exclude<TimeGameId, "mixed">];
-    return createQuestion(gameId, entry, minute, mode, index, random);
+      gameId === "mixed" ? modes[(index + modeOffset) % modes.length] : modeByGame[gameId as Exclude<TimeGameId, "mixed">];
+    return createQuestion(gameId, entry, minute, mode, index, allowed, random);
   });
 
   if (previous?.gameId === gameId && questions.length > 1 && questions[0].answer === previous.questions[0]?.answer) {
@@ -270,6 +307,7 @@ export function createRound(
     answers: [],
     selection: selection.map((entry) => entry.id),
     roundLength: length,
+    level,
   };
 }
 

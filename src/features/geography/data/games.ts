@@ -1,4 +1,5 @@
 import type { ReviewInfo } from "@/features/gamification/lib/review";
+import type { Level } from "../../gamification/lib/levels.ts";
 import type { ItalyMapScene, LonLat } from "./italy.ts";
 import { countries, CONTINENTS, type Continent, type Country } from "./countries.ts";
 
@@ -756,7 +757,61 @@ const landscapeEntries: Entry[] = [
 /* Voci di ogni gioco                                                  */
 /* ------------------------------------------------------------------ */
 
-export type SetupEntry = { id: string; label: string; image?: string; group: string; hint?: string };
+export type SetupEntry = { id: string; label: string; image?: string; group: string; hint?: string; level?: Level };
+
+/**
+ * Le bandiere per difficoltà. Facili: paesi famosi con bandiere che si riconoscono subito.
+ * Difficili: paesi meno noti o con bandiere quasi uguali ad altre. Tutte le altre sono medie.
+ */
+const EASY_FLAGS: ReadonlySet<string> = new Set([
+  "italy",
+  "france",
+  "spain",
+  "germany",
+  "united-kingdom",
+  "switzerland",
+  "greece",
+  "sweden",
+  "japan",
+  "china",
+  "india",
+  "united-states",
+  "canada",
+  "mexico",
+  "brazil",
+  "argentina",
+  "australia",
+  "south-korea",
+  "turkey",
+  "south-africa",
+]);
+const HARD_FLAGS: ReadonlySet<string> = new Set([
+  "slovenia",
+  "croatia",
+  "czechia",
+  "romania",
+  "ukraine",
+  "san-marino",
+  "vatican-city",
+  "malta",
+  "albania",
+  "mongolia",
+  "nepal",
+  "philippines",
+  "vietnam",
+  "indonesia",
+  "tunisia",
+  "senegal",
+  "ghana",
+  "ethiopia",
+  "colombia",
+  "uruguay",
+  "fiji",
+]);
+
+export function flagLevel(id: string): Level {
+  return EASY_FLAGS.has(id) ? "facile" : HARD_FLAGS.has(id) ? "difficile" : "medio";
+}
 
 const entriesByGame: Partial<Record<GeographyGameId, Entry[]>> = {
   "giro-del-mondo": worldEntries,
@@ -777,6 +832,7 @@ export function setupEntries(gameId: GeographyGameId): SetupEntry[] {
       image: country.id,
       group: country.continent,
       hint: country.capital,
+      level: flagLevel(country.id),
     }));
   }
   return gameEntries(gameId).map((entry) => ({

@@ -36,6 +36,7 @@ import {
 import { CompassRose, ItalyMap, RiverDiagram, TownMapView } from "@/features/geography/components/geography-maps";
 import { ProgressBanner } from "@/features/gamification/components/progress-banner";
 import { RoundRewards } from "@/features/gamification/components/round-rewards";
+import { LEVEL_OPTIONS } from "@/features/gamification/lib/levels";
 import { GameSetup } from "@/features/gamification/components/game-setup";
 import { useRoundReward } from "@/features/gamification/components/use-round-reward";
 import { ProgressTrack } from "@/features/gamification/components/progress-track";
@@ -365,7 +366,11 @@ export function PlayGame({ game }: { game: Game }) {
   }, [selected]);
 
   if (!activeRound) {
-    const setupItems = setupEntries(game.id);
+    const setupItems = setupEntries(game.id).map((entry) => ({
+      ...entry,
+      tags: entry.level ? { livello: entry.level } : undefined,
+    }));
+    const leveled = setupItems.some((entry) => entry.level);
     return (
       <main id="main" className="game-page page-width">
         <Link className="back-link" href="/geography">
@@ -381,6 +386,18 @@ export function PlayGame({ game }: { game: Game }) {
             world="geography"
             gameId={game.id}
             items={setupItems}
+            facets={
+              leveled
+                ? [
+                    {
+                      id: "livello",
+                      label: "Difficoltà",
+                      options: LEVEL_OPTIONS,
+                      note: "Facili: bandiere famose. Difficili: paesi meno noti o bandiere che si somigliano molto.",
+                    },
+                  ]
+                : undefined
+            }
             sections={game.sections}
             sectionOpenLabel="Scegli una per una"
             onStart={({ selected: chosen, roundLength }) => {

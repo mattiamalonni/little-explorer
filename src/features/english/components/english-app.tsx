@@ -29,6 +29,7 @@ import {
   wordCategories,
   wordCategoryName,
   wordKey,
+  wordLevels,
   type Game,
   type GameId,
   type Round,
@@ -38,6 +39,7 @@ import { wordAudioPath } from "@/features/english/lib/audio";
 import { ProgressBanner } from "@/features/gamification/components/progress-banner";
 import { RoundRewards } from "@/features/gamification/components/round-rewards";
 import { GameSetup } from "@/features/gamification/components/game-setup";
+import { LEVEL_OPTIONS } from "@/features/gamification/lib/levels";
 import { useRoundReward } from "@/features/gamification/components/use-round-reward";
 import { ProgressTrack } from "@/features/gamification/components/progress-track";
 import { useRoundController } from "@/features/gamification/hooks/use-round-controller";
@@ -573,9 +575,11 @@ export function PlayGame({ game }: { game: Game }) {
   }, [activeRound, questionIndex, preload]);
 
   if (!activeRound) {
+    const levels = wordLevels(game);
     const setupItems = game.words.map((word) => ({
       id: wordKey(word),
       group: word.category,
+      tags: levels ? { livello: levels.get(wordKey(word)) ?? "medio" } : undefined,
       label: word.english,
       lang: "en",
       hint: word.italian,
@@ -601,6 +605,18 @@ export function PlayGame({ game }: { game: Game }) {
             world="english"
             gameId={game.id}
             items={setupItems}
+            facets={
+              levels
+                ? [
+                    {
+                      id: "livello",
+                      label: "Difficoltà",
+                      options: LEVEL_OPTIONS,
+                      note: "Le parole facili sono corte e semplici, quelle difficili più lunghe.",
+                    },
+                  ]
+                : undefined
+            }
             sections={
               game.id === "words"
                 ? wordCategories.map((category) => ({ id: category.id, label: wordCategoryName(category.id) }))

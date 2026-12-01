@@ -384,7 +384,11 @@ export function PlayGame({ game }: { game: Game }) {
               key={game.id}
               world="math"
               gameId={game.id}
-              limits={limits.map((value) => ({ value, label: `Entro ${value}` }))}
+              choice={{
+                legend: "Quanto grandi, questi numeri?",
+                note: "Parti da 10, oppure fai un piccolo salto in avanti.",
+                options: limits.map((value) => ({ value, label: `Entro ${value}` })),
+              }}
               onStart={({ roundLength, limit: chosenLimit }) => {
                 const nextLimit = limits.includes(chosenLimit as Limit) ? (chosenLimit as Limit) : 10;
                 start(game.id, nextLimit, { length: roundLength });

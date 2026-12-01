@@ -4,7 +4,7 @@ export type GameSetting = {
   /** Voci scelte per il gioco. `null` significa tutte quelle disponibili. */
   selected: string[] | null;
   roundLength: number;
-  /** Limite numerico per Little Math; `null` per gli altri mondi. */
+  /** La scelta singola del gioco: il limite dei numeri in Little Math, il livello dell'orologio. */
   limit: number | null;
 };
 
@@ -15,6 +15,9 @@ export const DEFAULT_ROUND_LENGTH = 6;
 /** Nel DB `[]` storicamente significa "non impostato": serve un segnaposto per "Nessuno". */
 export const EXPLICIT_NONE_SELECTION = "__none__";
 export const DEFAULT_MATH_LIMITS = [10, 20, 100] as const;
+/** I livelli di difficoltà dell'orologio (in punto, mezza, quarti). */
+export const TIME_LEVEL_VALUES = [1, 2, 3] as const;
+const LIMIT_VALUES: readonly number[] = [...DEFAULT_MATH_LIMITS, ...TIME_LEVEL_VALUES];
 
 const MAX_SELECTED = 500;
 
@@ -62,9 +65,7 @@ function normalizeRoundLength(value: unknown): number {
 }
 
 function normalizeLimit(value: unknown): number | null {
-  return DEFAULT_MATH_LIMITS.includes(value as (typeof DEFAULT_MATH_LIMITS)[number])
-    ? (value as (typeof DEFAULT_MATH_LIMITS)[number])
-    : null;
+  return typeof value === "number" && LIMIT_VALUES.includes(value) ? value : null;
 }
 
 export function normalizeGameSetting(value: unknown): GameSetting {

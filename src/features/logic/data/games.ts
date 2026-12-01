@@ -80,11 +80,13 @@ export type Round = {
   questions: Question[];
   answers: Answer[];
   roundLength: number;
+  /** I tipi di sfida scelti per il gioco misto. */
+  kinds?: LogicKind[];
   /** Presente solo nei round di ripasso degli errori. */
   review?: ReviewInfo;
 };
 
-export type RoundConfig = { roundLength?: number };
+export type RoundConfig = { roundLength?: number; kinds?: readonly string[] };
 
 export const ROUND_LENGTH = 6;
 
@@ -1265,7 +1267,9 @@ export function createRound(
 ): Round {
   if (!getGame(gameId)) throw new Error("Gioco non valido.");
   const length = Math.min(20, Math.max(4, Math.floor(config.roundLength ?? ROUND_LENGTH)));
-  const order = shuffle(KINDS, random);
+  const chosen = KINDS.filter((kind) => config.kinds?.includes(kind));
+  const pool = gameId === "mixed" && chosen.length >= 2 ? chosen : KINDS;
+  const order = shuffle(pool, random);
   const kinds: LogicKind[] = Array.from({ length }, (_, index) => (gameId === "mixed" ? order[index % order.length] : gameId));
   const questions = kinds.map((kind, index) => creators[kind](gameId, index, random));
 
@@ -1279,6 +1283,7 @@ export function createRound(
     questions,
     answers: [],
     roundLength: length,
+    ...(gameId === "mixed" ? { kinds: [...pool] } : {}),
   };
 }
 

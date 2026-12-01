@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import {
   createRound,
+  entryLevels,
   expectedAnswer,
   games,
   isAnswerCorrect,
@@ -39,7 +40,8 @@ import {
 } from "@/features/italian/data/games";
 import { ProgressBanner } from "@/features/gamification/components/progress-banner";
 import { RoundRewards } from "@/features/gamification/components/round-rewards";
-import { GameSetup } from "@/features/gamification/components/game-setup";
+import { GameSetup, type SetupFacet } from "@/features/gamification/components/game-setup";
+import { LEVEL_OPTIONS, type Level } from "@/features/gamification/lib/levels";
 import { useRoundReward } from "@/features/gamification/components/use-round-reward";
 import { ProgressTrack } from "@/features/gamification/components/progress-track";
 import { useRoundController } from "@/features/gamification/hooks/use-round-controller";
@@ -81,6 +83,30 @@ export function Illustration({ asset, className = "", alt = "" }: { asset: strin
       unoptimized
     />
   );
+}
+
+const LEVEL_SINGULAR: Record<Level, string> = { facile: "facile", medio: "media", difficile: "difficile" };
+
+function setupFacets(syllables: boolean, withLevels: boolean): SetupFacet[] {
+  const facets: SetupFacet[] = [];
+  if (withLevels) {
+    facets.push({
+      id: "livello",
+      label: "Difficoltà",
+      options: LEVEL_OPTIONS,
+      note: syllables
+        ? "Facili: sillabe semplici (ca-sa). Medie: doppie e gruppi di consonanti (gat-to, pa-sta). Difficili: GN, GLI, SC, CH, QU e vocali vicine (ra-gno, fio-re)."
+        : "Le parole facili sono corte, quelle difficili più lunghe e con più consonanti vicine.",
+    });
+  }
+  if (syllables) {
+    facets.push({
+      id: "lunghezza",
+      label: "Lunghezza",
+      options: SYLLABLE_KINDS.map((item) => ({ id: item.kind, label: item.label })),
+    });
+  }
+  return facets;
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -558,12 +584,16 @@ export function PlayGame({ game }: { game: Game }) {
 
   if (!activeRound) {
     const syllables = game.mode === "syllables";
+    const levels = entryLevels(game);
     const setupItems = game.entries.map((entry) => ({
       id: entry.id,
       // Nel gioco delle sillabe la soluzione è la divisione: mostriamo solo la parola.
       label: syllables ? entry.pattern.toLocaleLowerCase("it") : entry.solution,
-      hint: syllables ? `${syllableCount(entry)} sillabe · ${syllableKind(syllableCount(entry))}` : entry.hint,
-      group: syllables ? syllableKind(syllableCount(entry)) : undefined,
+      hint: syllables ? `${syllableCount(entry)} sillabe · ${LEVEL_SINGULAR[levels?.get(entry.id) ?? "medio"]}` : entry.hint,
+      tags: {
+        ...(levels ? { livello: levels.get(entry.id) ?? "medio" } : {}),
+        ...(syllables ? { lunghezza: syllableKind(syllableCount(entry)) } : {}),
+      },
       image: entry.image,
       color: entry.color,
       number: entry.number,
@@ -584,7 +614,7 @@ export function PlayGame({ game }: { game: Game }) {
             world="italian"
             gameId={game.id}
             items={setupItems}
-            groups={syllables ? SYLLABLE_KINDS.map((item) => ({ id: item.kind, label: item.label })) : undefined}
+            facets={setupFacets(syllables, Boolean(levels))}
             onStart={({ selected: chosen, roundLength }) => {
               setSelected(null);
               setTyped("");

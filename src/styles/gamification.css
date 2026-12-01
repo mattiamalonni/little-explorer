@@ -795,11 +795,27 @@
   color: #b7b0a2;
   cursor: default;
 }
+.game-setup-facet {
+  margin-bottom: 12px;
+}
+.game-setup-facet-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font: 800 11px var(--font-nunito);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.game-setup .game-setup-fieldset .game-setup-facet-note {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
 .game-setup-groups {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 12px;
 }
 .game-setup-groups button {
   min-height: 36px;

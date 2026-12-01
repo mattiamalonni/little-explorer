@@ -56,6 +56,11 @@ import { canReview, createReviewRound } from "@/features/gamification/lib/review
 import { speakItalian, stopSpeech } from "@/features/gamification/lib/speech";
 import { useSound } from "@/features/gamification/components/sound-context";
 
+/** Nel gioco misto si scelgono i tipi di sfida da mescolare. */
+const kindItems = games
+  .filter((entry) => entry.id !== "mixed")
+  .map((entry) => ({ id: entry.id, label: entry.subtitle, hint: entry.title }));
+
 type PlayContext = {
   round: Round | null;
   start: (gameId: LogicGameId, config?: RoundConfig) => void;
@@ -684,8 +689,11 @@ export function PlayGame({ game }: { game: Game }) {
               world="logic"
               gameId={game.id}
               intro="Le sfide sono sempre nuove. Nessuna fretta: guarda bene, poi scegli."
-              onStart={({ roundLength }) => {
-                start(game.id, { roundLength });
+              items={game.id === "mixed" ? kindItems : undefined}
+              minItems={2}
+              repeatItems
+              onStart={({ roundLength, selected }) => {
+                start(game.id, { roundLength, kinds: selected });
               }}
             />
           </section>
@@ -852,7 +860,7 @@ export function Results({ game }: { game: Game }) {
         <button
           className={`button ${reviewable ? "button-secondary" : "button-primary"}`}
           onClick={() => {
-            start(game.id, { roundLength: round.roundLength });
+            start(game.id, { roundLength: round.roundLength, kinds: round.kinds });
             router.push(`/logic/play/${game.id}`);
           }}
         >

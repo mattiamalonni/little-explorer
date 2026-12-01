@@ -1,4 +1,5 @@
 import type { ReviewInfo } from "@/features/gamification/lib/review";
+import { levelMap, wordDifficulty, type Level } from "../../gamification/lib/levels.ts";
 export type GameId =
   | "gn"
   | "gli"
@@ -7940,6 +7941,34 @@ export const SYLLABLE_RULES: readonly { rule: string; example: string }[] = [
 
 export function syllableCount(entry: Entry): number {
   return entry.answer.split("-").length;
+}
+
+/**
+ * Quanto è difficile dividere la parola in sillabe.
+ * Facile: solo sillabe aperte e semplici (ca-sa, a-pe). Media: doppie, gruppi di consonanti e
+ * sillabe chiuse (gat-to, pa-sta, li-bro). Difficile: GN, GLI, SC, CH, GH, QU e vocali vicine,
+ * cioè dittonghi e iati (ra-gno, fo-glia, fio-re, le-o-ne).
+ */
+export function syllableLevel(entry: Entry): Level {
+  const word = entry.answer.toLocaleLowerCase("it");
+  const plain = word.replace(/-/g, "");
+  if (/[aeiouàèéìòù]{2}/.test(plain) || /gn|gli|sc[ie]|ch|gh|qu|cq/.test(plain)) return "difficile";
+  if (word.split("-").some((syllable) => !/^[^aeiouàèéìòù]?[aeiouàèéìòù]$/.test(syllable))) return "medio";
+  return "facile";
+}
+
+/**
+ * Il livello di ogni parola: nelle sillabe segue le regole, nei giochi di parole la lunghezza.
+ * I giochi a frasi non hanno livelli: la difficoltà sta nella regola, non nella frase.
+ */
+export function entryLevels(game: Game): Map<string, Level> | null {
+  if (game.mode === "syllables") return new Map(game.entries.map((entry) => [entry.id, syllableLevel(entry)]));
+  if (game.mode === "words") return null;
+  return levelMap(
+    game.entries,
+    (entry) => entry.id,
+    (entry) => wordDifficulty(entry.solution),
+  );
 }
 
 export function syllableKind(count: number): SyllableKind {

@@ -1,4 +1,5 @@
 import type { ReviewInfo } from "@/features/gamification/lib/review";
+import { levelMap, wordDifficulty, type Level } from "../../gamification/lib/levels.ts";
 export type GameId =
   | "words"
   | "colors"
@@ -1042,6 +1043,14 @@ export function categoryOf(word: Word): Game | undefined {
 /** Identificativo stabile di una parola: nel gioco misto la stessa parola può stare in due categorie. */
 export function wordKey(word: Word): string {
   return word.category ? `${word.category}:${word.english}` : word.english;
+}
+
+/** Giochi con abbastanza parole da dividerle per difficoltà: corte e semplici, poi via via più lunghe. */
+const LEVELED_GAMES: readonly GameId[] = ["words", "listening"];
+
+export function wordLevels(game: Game): Map<string, Level> | null {
+  if (!LEVELED_GAMES.includes(game.id)) return null;
+  return levelMap(game.words, wordKey, (word) => wordDifficulty(word.english));
 }
 
 export type Question = { word: Word; options: Word[] };
