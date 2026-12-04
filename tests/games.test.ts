@@ -10,7 +10,15 @@ import {
   wordCategories,
   wordKey,
 } from "../src/features/english/data/games.ts";
-import { createRound as createMathRound, recordAnswer, scoreRound as scoreMathRound } from "../src/features/math/data/games.ts";
+import {
+  createRound as createMathRound,
+  isOperationQuestion,
+  recordAnswer,
+  scoreRound as scoreMathRound,
+  type ChainQuestion,
+  type OrderQuestion,
+  type PlaceValueQuestion,
+} from "../src/features/math/data/games.ts";
 
 const fixedRandom = () => 0.42;
 
@@ -89,6 +97,7 @@ test("Math: limiti e lunghezza del round vengono rispettati", () => {
   const round = createMathRound("addition", 10, { length: 6 }, undefined, fixedRandom);
   assert.equal(round.questions.length, 6);
   for (const question of round.questions) {
+    assert.ok(isOperationQuestion(question));
     assert.ok(question.a + question.b >= 0);
     assert.ok(Math.max(question.a, question.b) <= 10);
     assert.ok(question.options.includes(question.result));
@@ -98,6 +107,7 @@ test("Math: limiti e lunghezza del round vengono rispettati", () => {
 test("Math: recordAnswer rifiuta domande fuori ordine e calcola il punteggio", () => {
   const round = createMathRound("addition", 10, { length: 4 }, undefined, fixedRandom);
   const firstQuestion = round.questions[0];
+  assert.ok(isOperationQuestion(firstQuestion));
   const answered = recordAnswer(round, firstQuestion.id, firstQuestion.result);
   assert.equal(answered.answers.length, 1);
   assert.equal(answered.answers[0].selected, firstQuestion.result);
@@ -110,4 +120,90 @@ test("Math: recordAnswer rifiuta domande fuori ordine e calcola il punteggio", (
   assert.equal(scoreMathRound(wrong.answers), 0);
   assert.equal(scoreMathRound(answered.answers), 1);
   assert.throws(() => recordAnswer(round, "id-inesistente", 1));
+});
+
+function seeded(seed: number) {
+  let state = seed + 1;
+  return () => ((state = (state * 16807) % 2147483647) - 1) / 2147483646;
+}
+
+test("Math: In ordine mette in fila cinque numeri diversi entro il limite, nei due versi", () => {
+  for (let seed = 0; seed < 20; seed++) {
+    for (const limit of [20, 100]) {
+      const round = createMathRound("ordering", limit, { length: 6 }, undefined, seeded(seed));
+      assert.equal(round.questions.length, 6);
+      const directions = new Set<string>();
+      for (const question of round.questions as OrderQuestion[]) {
+        assert.equal(question.kind, "order");
+        directions.add(question.direction);
+        assert.equal(question.options.length, 5);
+        assert.equal(new Set(question.options).size, 5);
+        for (const value of question.options) assert.ok(value >= 0 && value <= limit);
+        const sorted = [...question.options].sort((a, b) => (question.direction === "up" ? a - b : b - a));
+        assert.deepEqual(question.result, sorted);
+      }
+      assert.deepEqual([...directions].sort(), ["down", "up"]);
+    }
+  }
+  assert.throws(() => createMathRound("ordering", 10, { length: 4 }));
+});
+
+test("Math: In ordine valuta la fila intera", () => {
+  const round = createMathRound("ordering", 100, { length: 2 }, undefined, fixedRandom);
+  const question = round.questions[0] as OrderQuestion;
+  const right = recordAnswer(round, question.id, question.result);
+  assert.equal(scoreMathRound(right.answers), 1);
+  const swapped = [...question.result];
+  [swapped[0], swapped[1]] = [swapped[1], swapped[0]];
+  assert.equal(scoreMathRound(recordAnswer(round, question.id, swapped).answers), 0);
+  assert.throws(() => recordAnswer(round, question.id, question.result.slice(1)));
+  assert.throws(() => recordAnswer(round, question.id, [999, ...question.result.slice(1)]));
+});
+
+test("Math: Decine e unità alterna scomponi e componi, con numeri da 10 a 99", () => {
+  for (let seed = 0; seed < 20; seed++) {
+    const round = createMathRound("place-value", 100, { length: 6 }, undefined, seeded(seed));
+    const questions = round.questions as PlaceValueQuestion[];
+    assert.equal(questions.filter((question) => question.mode === "split").length, 3);
+    assert.equal(new Set(questions.map((question) => question.result)).size, 6);
+    for (const question of questions) {
+      assert.ok(question.result >= 10 && question.result <= 99);
+      assert.equal(question.options.length, 4);
+      assert.equal(new Set(question.options).size, 4);
+      assert.ok(question.options.includes(question.result));
+    }
+  }
+});
+
+test("Math: le catene hanno i buchi giusti e due tessere che non ci stanno", () => {
+  for (let seed = 0; seed < 20; seed++) {
+    for (const level of [2, 3, 23]) {
+      const round = createMathRound("chains", level, { length: 8 }, undefined, seeded(seed));
+      assert.equal(round.questions.length, 8);
+      assert.equal(new Set(round.questions.map((question) => question.id)).size, 8);
+      for (const question of round.questions as ChainQuestion[]) {
+        if (level !== 23) assert.equal(question.step, level);
+        assert.deepEqual(
+          question.values,
+          Array.from({ length: 11 }, (_, index) => index * question.step),
+        );
+        assert.ok(question.blanks.length >= 3 && question.blanks.length <= 5);
+        assert.ok(!question.blanks.includes(0));
+        assert.deepEqual(
+          question.result,
+          question.blanks.map((index) => question.values[index]),
+        );
+        assert.equal(question.options.length, question.blanks.length + 2);
+        assert.equal(question.options.filter((value) => value % question.step !== 0).length, 2);
+      }
+      if (level === 23) {
+        const steps = new Set((round.questions as ChainQuestion[]).map((question) => question.step));
+        assert.deepEqual([...steps].sort(), [2, 3]);
+      }
+    }
+  }
+  const round = createMathRound("chains", 2, { length: 1 }, undefined, fixedRandom);
+  const chain = round.questions[0] as ChainQuestion;
+  assert.equal(scoreMathRound(recordAnswer(round, chain.id, chain.result).answers), 1);
+  assert.throws(() => recordAnswer(round, chain.id, chain.result.slice(1)));
 });

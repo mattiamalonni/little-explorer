@@ -17,6 +17,7 @@ import { canReview, createReviewRound, shuffleOptions } from "@/features/gamific
 import { speakItalian, stopSpeech } from "@/features/gamification/lib/speech";
 import { useSound } from "@/features/gamification/components/sound-context";
 import { CalculationHelp } from "@/features/math/components/calculation-help";
+import { ChainBoard, NumberHelp, OrderBoard, PlaceValueStage } from "@/features/math/components/number-exercises";
 import {
   ArrowLeft,
   ArrowRight,
@@ -37,19 +38,24 @@ import {
 } from "lucide-react";
 import {
   createRound,
-  equation,
-  explain,
+  explainQuestion,
   games,
-  limits,
+  isCorrect,
+  isOperationQuestion,
+  levelLabel,
   operationSign,
+  optionText,
   recordAnswer,
   scoreRound,
+  selectionText,
+  solutionText,
   spokenProblem,
+  spokenQuestion,
   type Game,
   type GameId,
-  type Limit,
-  type Problem,
+  type Question,
   type Round,
+  type Selection,
 } from "@/features/math/data/games";
 
 const gameStickers: Record<GameId, string> = {
@@ -60,19 +66,46 @@ const gameStickers: Record<GameId, string> = {
   "doubles-halves": "Doppio o metà!",
   mixed: "Occhio al segno!",
   all: "Un po' di tutto!",
+  ordering: "Tutti in fila!",
+  "place-value": "Decine e unità!",
+  chains: "Anello dopo anello!",
 };
 
-const operationPrompts: Record<Problem["gameId"], string> = {
+const operationPrompts: Record<string, string> = {
   addition: "METTI INSIEME E SCOPRI",
   subtraction: "TOGLI E SCOPRI",
   multiplication: "RAGGRUPPA E SCOPRI",
   division: "DIVIDI E SCOPRI",
 };
 
+function questionHeading(question: Question): { eyebrow: string; title: string } {
+  if (question.kind === "place-value") {
+    return question.mode === "split"
+      ? { eyebrow: "SCOMPONI IL NUMERO", title: "Quante decine e unit\u00e0?" }
+      : { eyebrow: "COMPONI IL NUMERO", title: "Che numero \u00e8?" };
+  }
+  if (question.kind === "order") {
+    return {
+      eyebrow: "METTI IN FILA",
+      title: question.direction === "up" ? "Dal pi\u00f9 piccolo al pi\u00f9 grande" : "Dal pi\u00f9 grande al pi\u00f9 piccolo",
+    };
+  }
+  if (question.kind === "chain") return { eyebrow: "COMPLETA LA CATENA", title: `La catena del ${question.step}` };
+  return { eyebrow: operationPrompts[question.gameId], title: "Quanto fa?" };
+}
+
+function QuestionHelp({ question, reveal }: { question: Question; reveal: boolean }) {
+  return isOperationQuestion(question) ? (
+    <CalculationHelp problem={question} reveal={reveal} />
+  ) : (
+    <NumberHelp question={question} />
+  );
+}
+
 type PlayContext = {
   round: Round | null;
-  start: (id: GameId, limit: Limit, options?: { length?: number }) => void;
-  answer: (questionId: string, selected: number) => void;
+  start: (id: GameId, limit: number, options?: { length?: number }) => void;
+  answer: (questionId: string, selected: Selection) => void;
   review: () => void;
   speak: (text: string) => void;
   sound: boolean;
@@ -86,7 +119,11 @@ function usePlay() {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { round, start, answer, replace } = useRoundController<Round, [GameId, Limit, { length?: number }?], [string, number]>({
+  const { round, start, answer, replace } = useRoundController<
+    Round,
+    [GameId, number, { length?: number }?],
+    [string, Selection]
+  >({
     storageKey: "math",
     create: (previous, id, nextLimit, options) => createRound(id, nextLimit, { length: options?.length }, previous ?? undefined),
     record: (current, questionId, selected) => recordAnswer(current, questionId, selected),
@@ -96,7 +133,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   function review() {
-    replace((current) => createReviewRound(current, ({ question, selected }) => question.result !== selected, shuffleOptions));
+    replace((current) => createReviewRound(current, (answer) => !isCorrect(answer), shuffleOptions));
   }
 
   useEffect(() => stopSpeech, [pathname]);
@@ -229,15 +266,15 @@ export function Dashboard() {
   );
 }
 
-function AudioButton({ problem }: { problem: Problem }) {
+function AudioButton({ question }: { question: Question }) {
   const { speak, sound } = usePlay();
   return (
     <button
       className="button button-secondary"
       disabled={!sound}
       title={!sound ? "Attiva audio in alto per ascoltare" : undefined}
-      onClick={() => speak(spokenProblem(problem))}
-      aria-label={`Ascolta ${equation(problem)}`}
+      onClick={() => speak(spokenQuestion(question))}
+      aria-label={`Ascolta: ${spokenQuestion(question)}`}
     >
       <Volume2 size={19} /> Ascolta
     </button>
@@ -250,12 +287,15 @@ function QuestionCard({ round, game }: { round: Round; game: Game }) {
   const index = round.answers.length;
   const question = round.questions[index];
   const total = round.questions.length;
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<Selection | null>(null);
   const [help, setHelp] = useState(false);
   const lock = useRef(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
-  const correct = selected === question.result;
+  const correct = selected !== null && isCorrect({ question, selected });
+  const heading = questionHeading(question);
+  const level = levelLabel(game, round.limit);
+  const board = question.kind === "order" || question.kind === "chain";
 
   useEffect(() => {
     titleRef.current?.focus();
@@ -278,7 +318,7 @@ function QuestionCard({ round, game }: { round: Round; game: Game }) {
           <ArrowLeft size={17} /> Tutti i giochi
         </Link>
         <span className="toolbar-title">
-          {game.subtitle} <span>&middot; Entro {round.limit}</span>
+          {game.subtitle} {level && <span>&middot; {level}</span>}
           <ReviewTag review={round.review} />
         </span>
         <span className="round-counter">
@@ -287,16 +327,27 @@ function QuestionCard({ round, game }: { round: Round; game: Game }) {
       </div>
       <ProgressTrack index={index} total={total} />
       <div className="question-heading">
-        <span className="eyebrow">{operationPrompts[question.gameId]}</span>
+        <span className="eyebrow">{heading.eyebrow}</span>
         <h1 tabIndex={-1} ref={titleRef}>
-          Quanto fa?
+          {heading.title}
         </h1>
       </div>
-      <section className={`question-stage art-${question.gameId}`} aria-label="Operazione da risolvere">
-        <p className="equation" aria-label={spokenProblem(question)}>
-          {question.a} <span>{operationSign(question.gameId)}</span> {question.b} <span>=</span> ?
-        </p>
-        <AudioButton problem={question} />
+      <section
+        className={`question-stage art-${isOperationQuestion(question) ? question.gameId : game.id} ${board ? "board-stage" : ""}`}
+        aria-label={board ? "Esercizio da completare" : "Domanda da risolvere"}
+      >
+        {question.kind === "order" ? (
+          <OrderBoard question={question} selected={selected} onSubmit={setSelected} />
+        ) : question.kind === "chain" ? (
+          <ChainBoard question={question} selected={selected} help={help} onSubmit={setSelected} />
+        ) : question.kind === "place-value" ? (
+          <PlaceValueStage question={question} />
+        ) : (
+          <p className="equation" aria-label={spokenProblem(question)}>
+            {question.a} <span>{operationSign(question.gameId)}</span> {question.b} <span>=</span> ?
+          </p>
+        )}
+        <AudioButton question={question} />
       </section>
       <div className="help-toggle">
         <button className="text-button" aria-expanded={help} aria-controls="math-help" onClick={() => setHelp(!help)}>
@@ -304,37 +355,40 @@ function QuestionCard({ round, game }: { round: Round; game: Game }) {
         </button>
       </div>
       {help && (
-        <aside className="math-help" id="math-help" aria-label="Aiuto per contare">
-          <CalculationHelp problem={question} reveal={selected !== null} />
+        <aside className="math-help" id="math-help" aria-label="Aiuto">
+          <QuestionHelp question={question} reveal={selected !== null} />
         </aside>
       )}
-      <div className="answer-grid" role="group" aria-label="Scegli una risposta">
-        {question.options.map((option, i) => {
-          const isCorrect = option === question.result;
-          const isSelected = selected === option;
-          const feedback = selected === null ? "" : isCorrect ? "answer-correct" : isSelected ? "answer-wrong" : "answer-muted";
-          return (
-            <button
-              key={option}
-              className={`answer-option ${feedback}`}
-              disabled={selected !== null}
-              aria-pressed={isSelected}
-              aria-label={`${option}${selected !== null && isCorrect ? ", risposta corretta" : ""}`}
-              onClick={() => setSelected(option)}
-            >
-              <span className="option-number" aria-hidden="true">
-                {i + 1}
-              </span>
-              <span>{option}</span>
-              {selected !== null && (isCorrect || isSelected) && (
-                <span className="answer-indicator" aria-hidden="true">
-                  {isCorrect ? <Check size={23} /> : <X size={23} />}
+      {!board && (
+        <div className="answer-grid" role="group" aria-label="Scegli una risposta">
+          {question.options.map((option, i) => {
+            const isRight = option === question.result;
+            const isSelected = selected === option;
+            const feedback = selected === null ? "" : isRight ? "answer-correct" : isSelected ? "answer-wrong" : "answer-muted";
+            const text = optionText(question, option);
+            return (
+              <button
+                key={option}
+                className={`answer-option ${text.length > 4 ? "option-text" : ""} ${feedback}`}
+                disabled={selected !== null}
+                aria-pressed={isSelected}
+                aria-label={`${text}${selected !== null && isRight ? ", risposta corretta" : ""}`}
+                onClick={() => setSelected(option)}
+              >
+                <span className="option-number" aria-hidden="true">
+                  {i + 1}
                 </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+                <span>{text}</span>
+                {selected !== null && (isRight || isSelected) && (
+                  <span className="answer-indicator" aria-hidden="true">
+                    {isRight ? <Check size={23} /> : <X size={23} />}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
       <div className="feedback-space">
         {selected === null ? (
           <p className="game-reassurance">
@@ -344,10 +398,8 @@ function QuestionCard({ round, game }: { round: Round; game: Game }) {
           <div className={`answer-feedback ${correct ? "feedback-correct" : "feedback-wrong"}`}>
             <div role="status">
               <strong>{correct ? "Proprio cos\u00ec! Ben fatto!" : "Un piccolo errore, una nuova scoperta!"}</strong>
-              <p className="feedback-equation">
-                {equation(question)} = {question.result}
-              </p>
-              <p>{explain(question, true)}</p>
+              <p className="feedback-equation">{solutionText(question)}</p>
+              <p>{explainQuestion(question)}</p>
             </div>
             <button ref={nextRef} className="button button-primary" onClick={next}>
               {index === total - 1 ? "Il mio risultato" : "Avanti"} <ArrowRight size={18} />
@@ -376,18 +428,25 @@ export function PlayGame({ game }: { game: Game }) {
             <GameArt game={game} />
             <span className="eyebrow">{game.subtitle}</span>
             <h1>{game.title}</h1>
-            <p>Scegli quanto grandi i numeri e quante domande.</p>
+            <p>{game.levels.length > 0 ? "Scegli il livello e quante domande." : "Scegli quante domande."}</p>
             <GameSetup
               key={game.id}
               world="math"
               gameId={game.id}
-              choice={{
-                legend: "Quanto grandi, questi numeri?",
-                note: "Parti da 10, oppure fai un piccolo salto in avanti.",
-                options: limits.map((value) => ({ value, label: `Entro ${value}` })),
-              }}
+              choice={
+                game.levels.length > 0
+                  ? {
+                      legend: game.levelLegend ?? "Quanto grandi, questi numeri?",
+                      note: game.levelNote ?? "Parti da 10, oppure fai un piccolo salto in avanti.",
+                      options: game.levels,
+                      defaultValue: game.defaultLevel,
+                    }
+                  : undefined
+              }
               onStart={({ roundLength, limit: chosenLimit }) => {
-                const nextLimit = limits.includes(chosenLimit as Limit) ? (chosenLimit as Limit) : 10;
+                const nextLimit = game.levels.some((level) => level.value === chosenLimit)
+                  ? (chosenLimit as number)
+                  : game.defaultLevel;
                 start(game.id, nextLimit, { length: roundLength });
               }}
             />
@@ -434,7 +493,8 @@ export function Results({ game }: { game: Game }) {
       </main>
     );
   }
-  const review = round.answers.filter(({ question, selected }) => question.result !== selected);
+  const review = round.answers.filter((answer) => !isCorrect(answer));
+  const level = levelLabel(game, round.limit);
   const visible = filter === "review" ? review : round.answers;
   const total = round.questions.length;
   const copy = round.review ? reviewCopy(score, total, round.review.pass) : null;
@@ -450,7 +510,9 @@ export function Results({ game }: { game: Game }) {
           <Trophy size={80} strokeWidth={1.5} />
           <Sparkles size={25} />
         </div>
-        <span className="eyebrow">{copy ? copy.eyebrow : <>AVVENTURA COMPLETATA &middot; ENTRO {round.limit}</>}</span>
+        <span className="eyebrow">
+          {copy ? copy.eyebrow : <>AVVENTURA COMPLETATA{level && <> &middot; {level.toUpperCase()}</>}</>}
+        </span>
         <h1 ref={headingRef} tabIndex={-1}>
           {copy
             ? copy.title
@@ -522,7 +584,7 @@ export function Results({ game }: { game: Game }) {
             </p>
           ) : (
             visible.map(({ question, selected }) => {
-              const correct = question.result === selected;
+              const correct = isCorrect({ question, selected });
               return (
                 <div className="review-row" key={question.id}>
                   <span
@@ -532,20 +594,18 @@ export function Results({ game }: { game: Game }) {
                     {correct ? <Check size={22} /> : <Sprout size={22} />}
                   </span>
                   <div className="review-calculation">
-                    <strong>
-                      {equation(question)} = {question.result}
-                    </strong>
+                    <strong>{solutionText(question)}</strong>
                     {!correct && (
                       <span>
-                        La tua risposta: <s>{selected}</s>
+                        La tua risposta: <s>{selectionText(question, selected)}</s>
                       </span>
                     )}
                     <details>
                       <summary>Scopri i passaggi</summary>
-                      <CalculationHelp problem={question} reveal />
+                      <QuestionHelp question={question} reveal />
                     </details>
                   </div>
-                  <AudioButton problem={question} />
+                  <AudioButton question={question} />
                 </div>
               );
             })

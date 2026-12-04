@@ -18,7 +18,9 @@ export const EXPLICIT_NONE_SELECTION = "__none__";
 export const DEFAULT_MATH_LIMITS = [10, 20, 100] as const;
 /** I livelli di difficoltà dell'orologio (in punto, mezza, quarti). */
 export const TIME_LEVEL_VALUES = [1, 2, 3] as const;
-const LIMIT_VALUES: readonly number[] = [...DEFAULT_MATH_LIMITS, ...TIME_LEVEL_VALUES];
+/** Le catene di Little Math: del 2, del 3 e tutte e due (23). */
+export const MATH_CHAIN_VALUES = [2, 3, 23] as const;
+const LIMIT_VALUES: readonly number[] = [...DEFAULT_MATH_LIMITS, ...TIME_LEVEL_VALUES, ...MATH_CHAIN_VALUES];
 
 const MAX_SELECTED = 500;
 

@@ -5,7 +5,7 @@ function tensLabel(value: number) {
   return `${value} ${value === 1 ? "decina" : "decine"}`;
 }
 
-function Blocks({
+export function Blocks({
   tens,
   units,
   removedTens = 0,

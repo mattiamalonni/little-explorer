@@ -423,6 +423,24 @@
 .skin-blocks .label-all {
   color: #4f7a45;
 }
+.skin-blocks .art-ordering {
+  background-color: #fbe7e4;
+}
+.skin-blocks .art-place-value {
+  background-color: #e0eef0;
+}
+.skin-blocks .art-chains {
+  background-color: #f6ecd9;
+}
+.skin-blocks .label-ordering {
+  color: #b05a4c;
+}
+.skin-blocks .label-place-value {
+  color: #33727a;
+}
+.skin-blocks .label-chains {
+  color: #94692a;
+}
 .skin-blocks .game-card:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
@@ -1464,5 +1482,214 @@
   .skin-blocks *::after {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+/* Giochi sui numeri: decine e unità, in ordine, catene. */
+.skin-blocks .answer-option.option-text {
+  font-size: 23px;
+}
+.skin-blocks .place-value-caption {
+  margin-top: -8px;
+  color: #8d7453;
+  font-size: 14px;
+  font-weight: 700;
+}
+.skin-blocks .board-stage {
+  gap: 15px;
+  padding: 26px 14px 22px;
+}
+.skin-blocks .number-slot {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 2px dashed #c9bfa8;
+  border-radius: 11px;
+  background: #fffdf6aa;
+  color: var(--ink);
+  font-family: var(--font-nunito), sans-serif;
+  font-size: 27px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.skin-blocks .number-slot.is-next {
+  border-color: var(--green);
+  background: #f1f6ed;
+  box-shadow: 0 0 0 4px #28775b22;
+}
+.skin-blocks .number-slot.is-filled {
+  border-style: solid;
+  border-color: #dbbca0;
+  border-bottom-width: 4px;
+  background: #fffcf1;
+}
+.skin-blocks .number-slot.is-filled:not(:disabled):hover {
+  border-color: #cf896e;
+}
+.skin-blocks .number-slot:disabled {
+  cursor: default;
+}
+.skin-blocks .number-slot.slot-correct {
+  border-color: #3c8760;
+  background: #eaf5e9;
+  color: #246144;
+}
+.skin-blocks .number-slot.slot-wrong {
+  border-color: #cf896e;
+  background: #fff0e8;
+  color: #945039;
+}
+.skin-blocks .order-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.skin-blocks .order-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.skin-blocks .order-sign {
+  color: #8d7453;
+  font-family: var(--font-nunito), sans-serif;
+  font-size: 25px;
+  font-weight: 900;
+}
+.skin-blocks .order-ends {
+  display: flex;
+  justify-content: space-between;
+  width: min(100%, 420px);
+  margin-top: -6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.skin-blocks .tile-tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.skin-blocks .answer-option.number-tile {
+  width: 78px;
+  min-height: 70px;
+  font-size: 27px;
+}
+.skin-blocks .answer-option.number-tile:disabled {
+  opacity: 0.3;
+}
+.skin-blocks .board-actions {
+  display: flex;
+  justify-content: center;
+}
+.skin-blocks .board-undo {
+  margin-top: -8px;
+}
+.skin-blocks .board-undo:disabled {
+  opacity: 0.4;
+}
+.skin-blocks .number-chain {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+.skin-blocks .number-chain .chain-cell,
+.skin-blocks .number-chain .number-slot {
+  width: 56px;
+  height: 56px;
+  font-size: 23px;
+}
+.skin-blocks .chain-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 2px solid #dbbca0;
+  border-bottom-width: 4px;
+  border-radius: 50%;
+  background: #fff2bf;
+  color: #8a5a35;
+  font-family: var(--font-nunito), sans-serif;
+  font-size: 25px;
+  font-weight: 900;
+}
+.skin-blocks .chain-cell.is-blank {
+  border: 0;
+  background: transparent;
+}
+.skin-blocks .chain-cell .number-slot {
+  border-radius: 50%;
+}
+.skin-blocks .number-chain.show-hops {
+  row-gap: 26px;
+  padding-top: 18px;
+}
+.skin-blocks .chain-hop {
+  display: none;
+  position: absolute;
+  top: -20px;
+  left: -12px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 800;
+}
+.skin-blocks .show-hops .chain-hop {
+  display: block;
+}
+.skin-blocks .order-help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 8px;
+  padding: 0;
+  list-style: none;
+}
+.skin-blocks .order-help strong {
+  font-size: 17px;
+  margin-right: 4px;
+}
+@media (max-width: 600px) {
+  .skin-blocks .answer-option.option-text {
+    font-size: 21px;
+  }
+  .skin-blocks .number-slot,
+  .skin-blocks .chain-cell {
+    width: 52px;
+    height: 52px;
+    font-size: 22px;
+  }
+  .skin-blocks .order-row,
+  .skin-blocks .order-cell {
+    gap: 3px;
+  }
+  .skin-blocks .order-sign {
+    font-size: 19px;
+  }
+  .skin-blocks .number-chain {
+    display: grid;
+    grid-template-columns: repeat(6, 46px);
+    gap: 6px;
+  }
+  .skin-blocks .number-chain .chain-cell,
+  .skin-blocks .number-chain .number-slot {
+    width: 46px;
+    height: 46px;
+    font-size: 19px;
+  }
+  .skin-blocks .answer-option.number-tile {
+    width: 64px;
+    min-height: 60px;
+    font-size: 23px;
   }
 }
