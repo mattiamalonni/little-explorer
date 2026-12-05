@@ -18,6 +18,7 @@ import { speakItalian, stopSpeech } from "@/features/gamification/lib/speech";
 import { useSound } from "@/features/gamification/components/sound-context";
 import { CalculationHelp } from "@/features/math/components/calculation-help";
 import { ChainBoard, NumberHelp, OrderBoard, PlaceValueStage } from "@/features/math/components/number-exercises";
+import { WordProblemBoard, WordProblemHelp } from "@/features/math/components/word-problem";
 import {
   ArrowLeft,
   ArrowRight,
@@ -69,6 +70,7 @@ const gameStickers: Record<GameId, string> = {
   ordering: "Tutti in fila!",
   "place-value": "Decine e unità!",
   chains: "Anello dopo anello!",
+  "word-problems": "Leggi, pensa, risolvi!",
 };
 
 const operationPrompts: Record<string, string> = {
@@ -91,10 +93,12 @@ function questionHeading(question: Question): { eyebrow: string; title: string }
     };
   }
   if (question.kind === "chain") return { eyebrow: "COMPLETA LA CATENA", title: `La catena del ${question.step}` };
+  if (question.kind === "word-problem") return { eyebrow: "LEGGI E RISOLVI", title: "Il problema" };
   return { eyebrow: operationPrompts[question.gameId], title: "Quanto fa?" };
 }
 
 function QuestionHelp({ question, reveal }: { question: Question; reveal: boolean }) {
+  if (question.kind === "word-problem") return <WordProblemHelp question={question} reveal={reveal} />;
   return isOperationQuestion(question) ? (
     <CalculationHelp problem={question} reveal={reveal} />
   ) : (
@@ -295,7 +299,7 @@ function QuestionCard({ round, game }: { round: Round; game: Game }) {
   const correct = selected !== null && isCorrect({ question, selected });
   const heading = questionHeading(question);
   const level = levelLabel(game, round.limit);
-  const board = question.kind === "order" || question.kind === "chain";
+  const board = question.kind === "order" || question.kind === "chain" || question.kind === "word-problem";
 
   useEffect(() => {
     titleRef.current?.focus();
@@ -340,6 +344,8 @@ function QuestionCard({ round, game }: { round: Round; game: Game }) {
           <OrderBoard question={question} selected={selected} onSubmit={setSelected} />
         ) : question.kind === "chain" ? (
           <ChainBoard question={question} selected={selected} help={help} onSubmit={setSelected} />
+        ) : question.kind === "word-problem" ? (
+          <WordProblemBoard question={question} selected={selected} onSubmit={setSelected} />
         ) : question.kind === "place-value" ? (
           <PlaceValueStage question={question} />
         ) : (

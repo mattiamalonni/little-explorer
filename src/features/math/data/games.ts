@@ -1,6 +1,10 @@
 import type { ReviewInfo } from "@/features/gamification/lib/review";
+import { pick, shuffle } from "./random.ts";
+import { PROBLEM_OPERATIONS, createWordProblemQuestions, type WordProblemQuestion } from "./word-problems.ts";
+
+export type { WordProblemQuestion } from "./word-problems.ts";
 export type Operation = "addition" | "subtraction" | "multiplication" | "division";
-export type GameId = Operation | "mixed" | "all" | "doubles-halves" | "ordering" | "place-value" | "chains";
+export type GameId = Operation | "mixed" | "all" | "doubles-halves" | "ordering" | "place-value" | "chains" | "word-problems";
 export type Limit = 10 | 20 | 100;
 /** Il livello scelto prima di giocare: il limite dei numeri o, per le catene, quale catena. */
 export type Level = { value: number; label: string };
@@ -125,6 +129,19 @@ export const games: Game[] = [
     levelLegend: "Quale catena ripassiamo?",
     levelNote: "Da 0 a 20 con il 2, da 0 a 30 con il 3.",
   },
+  {
+    id: "word-problems",
+    title: "Risolvi il problema!",
+    subtitle: "Problemi",
+    description: "Leggi la storia, disegna lo schema e scegli l\u2019operazione giusta.",
+    example: ["+", "\u2212", "\u00d7"],
+    levels: [
+      { value: 20, label: "Entro 20" },
+      { value: 100, label: "Entro 100" },
+    ],
+    defaultLevel: 20,
+    levelNote: "Addizioni, sottrazioni e moltiplicazioni dentro piccole storie.",
+  },
 ];
 
 export type Problem = {
@@ -162,7 +179,7 @@ export type ChainQuestion = {
   result: number[];
   options: number[];
 };
-export type Question = OperationQuestion | PlaceValueQuestion | OrderQuestion | ChainQuestion;
+export type Question = OperationQuestion | PlaceValueQuestion | OrderQuestion | ChainQuestion | WordProblemQuestion;
 export type Selection = number | number[];
 export type Answer = { question: Question; selected: Selection };
 export type Round = {
@@ -187,6 +204,7 @@ const operationsByGame: Record<GameId, readonly Operation[]> = {
   ordering: [],
   "place-value": [],
   chains: [],
+  "word-problems": [],
 };
 
 const operationSigns: Record<Operation, string> = {
@@ -217,19 +235,6 @@ export function isOperationQuestion(question: Question): question is OperationQu
 
 export function operationSign(operation: Operation): string {
   return operationSigns[operation];
-}
-
-function shuffle<T>(values: readonly T[], random: () => number): T[] {
-  const result = [...values];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
-
-function pick<T>(values: readonly T[], count: number, random: () => number): T[] {
-  return shuffle(values, random).slice(0, count);
 }
 
 function pickRoundProblems(
@@ -457,13 +462,15 @@ export function createRound(
     throw new Error("Gioco o livello non valido.");
   }
   const length = roundLength(options);
-  if (gameId === "ordering" || gameId === "place-value" || gameId === "chains") {
+  if (gameId === "ordering" || gameId === "place-value" || gameId === "chains" || gameId === "word-problems") {
     const questions: Question[] =
       gameId === "ordering"
         ? createOrderQuestions(limit, length, random)
         : gameId === "place-value"
           ? createPlaceValueQuestions(length, random)
-          : createChainQuestions(limit, length, random);
+          : gameId === "chains"
+            ? createChainQuestions(limit, length, random)
+            : createWordProblemQuestions(limit, length, random);
     avoidRepeatedStart(questions, gameId, limit, previous);
     return { id: newRoundId(), gameId, limit, questions, answers: [] };
   }
@@ -555,6 +562,16 @@ function validSelection(question: Question, selected: Selection): boolean {
       selected.every((value) => question.options.includes(value))
     );
   }
+  if (question.kind === "word-problem") {
+    return (
+      Array.isArray(selected) &&
+      selected.length === 2 &&
+      Number.isInteger(selected[0]) &&
+      selected[0] >= 0 &&
+      selected[0] < PROBLEM_OPERATIONS.length &&
+      question.options.includes(selected[1])
+    );
+  }
   return typeof selected === "number" && question.options.includes(selected);
 }
 
@@ -592,8 +609,14 @@ export function orderSign(direction: OrderQuestion["direction"]): string {
   return direction === "up" ? "<" : ">";
 }
 
+/** "12 − 5", con l'operazione indicata (di solito quella giusta, nel riepilogo quella scelta). */
+export function problemEquation(question: WordProblemQuestion, operationIndex = question.result[0]): string {
+  return `${question.a} ${operationSign(PROBLEM_OPERATIONS[operationIndex])} ${question.b}`;
+}
+
 /** La risposta giusta in una riga, per il riepilogo e il feedback. */
 export function solutionText(question: Question): string {
+  if (question.kind === "word-problem") return `${problemEquation(question)} = ${question.result[1]} ${question.unit}`;
   if (question.kind === "place-value") return `${question.result} = ${placeValueText(question.result)}`;
   if (question.kind === "order") return question.result.join(` ${orderSign(question.direction)} `);
   if (question.kind === "chain") return question.values.join(", ");
@@ -602,6 +625,9 @@ export function solutionText(question: Question): string {
 
 /** La risposta del bambino, scritta come la vede lui. */
 export function selectionText(question: Question, selected: Selection): string {
+  if (question.kind === "word-problem" && Array.isArray(selected)) {
+    return `${problemEquation(question, selected[0])} = ${selected[1]}`;
+  }
   if (Array.isArray(selected)) return selected.join(", ");
   if (question.kind === "place-value" && question.mode === "split") return placeValueText(selected);
   return String(selected);
@@ -613,6 +639,7 @@ export function optionText(question: Question, option: number): string {
 }
 
 export function spokenQuestion(question: Question): string {
+  if (question.kind === "word-problem") return [...question.facts, question.ask].join(" ");
   if (question.kind === "place-value") {
     return question.mode === "split"
       ? `${question.result}. Quante decine e quante unit\u00e0?`
@@ -627,7 +654,19 @@ export function spokenQuestion(question: Question): string {
   return spokenProblem(question);
 }
 
+/** Perché serve proprio quell'operazione, in una frase. */
+export function problemReason(question: WordProblemQuestion): string {
+  const { a, b } = question;
+  if (question.schema === "join") return `Due parti si mettono insieme (${a} e ${b}): cerchi il tutto, quindi addizione.`;
+  if (question.schema === "take") return `Parti da ${a} e ne vanno via ${b}: cerchi quello che resta, quindi sottrazione.`;
+  if (question.schema === "missing") {
+    return `Conosci il tutto (${a}) e la parte che c\u2019\u00e8 gi\u00e0 (${b}): la parte che manca si trova con la sottrazione.`;
+  }
+  return `${a} ${question.group ?? "gruppi"} uguali da ${b}: ripeti lo stesso numero, quindi moltiplicazione.`;
+}
+
 export function explainQuestion(question: Question): string {
+  if (question.kind === "word-problem") return `${problemReason(question)} ${problemEquation(question)} = ${question.result[1]}.`;
   if (question.kind === "place-value") {
     const tens = Math.floor(question.result / 10);
     const units = question.result % 10;

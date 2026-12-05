@@ -18,6 +18,7 @@ import {
   type ChainQuestion,
   type OrderQuestion,
   type PlaceValueQuestion,
+  type WordProblemQuestion,
 } from "../src/features/math/data/games.ts";
 
 const fixedRandom = () => 0.42;
@@ -206,4 +207,47 @@ test("Math: le catene hanno i buchi giusti e due tessere che non ci stanno", () 
   const chain = round.questions[0] as ChainQuestion;
   assert.equal(scoreMathRound(recordAnswer(round, chain.id, chain.result).answers), 1);
   assert.throws(() => recordAnswer(round, chain.id, chain.result.slice(1)));
+});
+
+test("Math: i problemi mescolano addizioni, sottrazioni e moltiplicazioni con risultati giusti", () => {
+  const sign = ["+", "-", "*"];
+  for (let seed = 0; seed < 30; seed++) {
+    for (const limit of [20, 100]) {
+      const round = createMathRound("word-problems", limit, { length: 8 }, undefined, seeded(seed));
+      const questions = round.questions as WordProblemQuestion[];
+      assert.equal(questions.length, 8);
+      assert.equal(new Set(questions.map((question) => question.id)).size, 8);
+      assert.deepEqual([...new Set(questions.map((question) => question.schema))].sort(), ["groups", "join", "missing", "take"]);
+      for (const question of questions) {
+        const [operation, value] = question.result;
+        const expected =
+          operation === 0 ? question.a + question.b : operation === 1 ? question.a - question.b : question.a * question.b;
+        assert.equal(value, expected, `${question.a} ${sign[operation]} ${question.b}`);
+        assert.ok(value >= 1 && value <= limit, `${question.id}: ${value} entro ${limit}`);
+        assert.ok(question.a >= 2 && question.b >= 2);
+        assert.equal(question.options.length, 4);
+        assert.equal(new Set(question.options).size, 4);
+        assert.ok(question.options.includes(value));
+        assert.ok(question.options.every((option) => option >= 0));
+        const story = [...question.facts, question.ask].join(" ");
+        assert.ok(story.includes(String(question.a)) && story.includes(String(question.b)), story);
+        assert.ok(question.ask.endsWith("?"));
+      }
+    }
+  }
+});
+
+test("Math: nei problemi servono sia l'operazione sia il risultato giusti", () => {
+  const round = createMathRound("word-problems", 20, { length: 2 }, undefined, fixedRandom);
+  const question = round.questions[0] as WordProblemQuestion;
+  const [operation, value] = question.result;
+  assert.equal(scoreMathRound(recordAnswer(round, question.id, [operation, value]).answers), 1);
+  const otherOperation = (operation + 1) % 3;
+  assert.equal(scoreMathRound(recordAnswer(round, question.id, [otherOperation, value]).answers), 0);
+  const otherValue = question.options.find((option) => option !== value)!;
+  assert.equal(scoreMathRound(recordAnswer(round, question.id, [operation, otherValue]).answers), 0);
+  assert.throws(() => recordAnswer(round, question.id, [3, value]));
+  assert.throws(() => recordAnswer(round, question.id, [operation, 999]));
+  assert.throws(() => recordAnswer(round, question.id, value));
+  assert.throws(() => createMathRound("word-problems", 10, { length: 4 }));
 });
